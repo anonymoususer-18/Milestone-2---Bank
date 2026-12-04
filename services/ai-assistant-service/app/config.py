@@ -71,9 +71,16 @@ class Settings:
         return self.embedding_api_key if self.embedding_api_key and "<" not in self.embedding_api_key else self.api_key
 
     @property
+    def chat_configured(self) -> bool:
+        return all(v and "<" not in v for v in (self.endpoint, self.api_key, self.chat_deployment))
+
+    @property
+    def embedding_configured(self) -> bool:
+        return all(v and "<" not in v for v in (self.embed_endpoint, self.embed_api_key, self.embedding_deployment))
+
+    @property
     def azure_configured(self) -> bool:
-        vals = [self.endpoint, self.api_key, self.chat_deployment, self.embedding_deployment]
-        return all(v and "<" not in v for v in vals)
+        return self.chat_configured and self.embedding_configured
 
     def cost_usd(self, prompt_tokens: int, completion_tokens: int, embedding_tokens: int = 0) -> float:
         return round(prompt_tokens * self.price_input_per_1m / 1e6

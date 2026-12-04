@@ -104,3 +104,18 @@ def test_auth_error_is_config_error_and_not_retried():
     with pytest.raises(LLMUnavailableError) as e:
         call(llm)
     assert e.value.code == "AI_CONFIG_ERROR" and client.calls == 1
+
+
+def test_unsupported_temperature_falls_back_to_model_default():
+    err = openai.BadRequestError("Unsupported value: 'temperature' does not support 0.1 with this model. Only the "
+                                 "default (1) value is supported.", response=httpx.Response(400, request=REQ),
+                                 body={"param": "temperature", "code": "unsupported_value"})
+    llm, client, _ = make([err, chat_response("ok"), chat_response("ok2")])
+    seen = []
+    orig = client._create
+    client.chat.completions.create = lambda **kw: (seen.append(kw), orig(**kw))[1]
+    r = call(llm)
+    assert r.content == "ok" and r.sampling_applied is False and "temperature" not in seen[-1]
+    assert "max_completion_tokens" in seen[-1] and "max_tokens" not in seen[-1]
+    call(llm)                                  # remembered: no second failed attempt
+    assert client.calls == 3 and "temperature" not in seen[-1]

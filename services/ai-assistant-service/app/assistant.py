@@ -258,6 +258,7 @@ class Assistant:
         messages = tpl.render(context=context, question=q)
         result = self.llm.chat(messages, response_format=tpl.openai_response_format(), purpose="rag", **params)
         ctx.usage.add_chat(result.raw.usage)
+        ctx.params["sampling_applied"] = getattr(result, "sampling_applied", True)  # False: model allows only T=1
         parsed, err = parse_rag_output(result.content)
         format_valid_first_try = parsed is not None
         if parsed is None:  # one repair attempt
@@ -317,6 +318,7 @@ class Assistant:
         result = self.llm.chat(tpl.render(question=q), response_format=tpl.openai_response_format(),
                                purpose="model_only", **params)
         ctx.usage.add_chat(result.raw.usage)
+        ctx.params["sampling_applied"] = getattr(result, "sampling_applied", True)
         parsed, _ = parse_rag_output(result.content)
         if ctx.debug is not None:
             ctx.debug.update(format_valid_first_try=parsed is not None, raw_model_output=result.content[:1500])
@@ -353,6 +355,7 @@ class Assistant:
             for _ in range(MAX_TOOL_ROUNDS):
                 res = self.llm.chat(messages, tools=TOOLS, purpose="explain", **params)
                 ctx.usage.add_chat(res.raw.usage)
+                ctx.params["sampling_applied"] = getattr(res, "sampling_applied", True)
                 msg = res.message
                 if not msg.tool_calls:
                     answer = msg.content or ""

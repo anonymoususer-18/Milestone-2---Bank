@@ -12,6 +12,7 @@ Error policy
 from __future__ import annotations
 
 import logging
+import os
 import random
 import time
 from dataclasses import dataclass, field
@@ -44,6 +45,15 @@ class ContentFilteredError(LLMError):
         super().__init__(f"Azure OpenAI content filter triggered on the {where}")
         self.where = where
         self.detail = detail
+
+
+class UnsupportedParamError(LLMError):
+    """The deployed model rejects a sampling parameter (e.g. reasoning-style models allow only temperature=1)."""
+    code = "AI_UNSUPPORTED_PARAM"
+
+    def __init__(self, param: str):
+        super().__init__(f"model does not support parameter {param!r}")
+        self.param = param
 
 
 class LLMUnavailableError(LLMError):
@@ -88,6 +98,8 @@ class ChatResult:
     total_tokens: int
     latency_ms: float
     raw: Any = field(repr=False, default=None)
+    sampling_applied: bool = True
+    reasoning_tokens: int = 0
 
     @property
     def content(self) -> str:
@@ -123,12 +135,17 @@ class AzureLLM:
         self._sleep = sleep
         self._client = client
         self._embed_client = client
+        # "auto": send temperature/top_p; if the model rejects them, fall back to model defaults and remember it
+        mode = os.getenv("LLM_SAMPLING_PARAMS", "auto").lower()
+        self.sampling_supported: bool | None = {"on": True, "off": False}.get(mode)
+        self.token_param = os.getenv("LLM_TOKEN_PARAM", "max_completion_tokens")
 
     @property
     def client(self):
         if self._client is None:
-            if not self.s.azure_configured:
-                raise LLMUnavailableError("Azure OpenAI is not configured (see .env)", "AI_NOT_CONFIGURED")
+            if not self.s.chat_configured:
+                raise LLMUnavailableError("Azure OpenAI chat deployment is not configured (see .env)",
+                                          "AI_NOT_CONFIGURED")
             # max_retries=0: we own the retry policy so it is explicit, logged and testable
             self._client = AzureOpenAI(azure_endpoint=self.s.endpoint, api_key=self.s.api_key,
                                        api_version=self.s.api_version, timeout=self.s.llm_timeout, max_retries=0)
@@ -138,11 +155,12 @@ class AzureLLM:
     def embed_client(self):
         """Same client unless AZURE_OPENAI_EMBEDDING_ENDPOINT points at a second Azure OpenAI resource."""
         if self._embed_client is None:
+            if not self.s.embedding_configured:
+                raise LLMUnavailableError("Azure OpenAI embedding deployment is not configured (see .env)",
+                                          "AI_EMBEDDING_NOT_CONFIGURED")
             if self.s.embed_endpoint == self.s.endpoint and self.s.embed_api_key == self.s.api_key:
                 self._embed_client = self.client
             else:
-                if not self.s.azure_configured:
-                    raise LLMUnavailableError("Azure OpenAI is not configured (see .env)", "AI_NOT_CONFIGURED")
                 self._embed_client = AzureOpenAI(azure_endpoint=self.s.embed_endpoint, api_key=self.s.embed_api_key,
                                                  api_version=self.s.api_version, timeout=self.s.llm_timeout,
                                                  max_retries=0)
@@ -159,6 +177,9 @@ class AzureLLM:
                 if _is_content_filter(e):
                     log.warning("content filter triggered on prompt", extra={"op": op})
                     raise ContentFilteredError("prompt", getattr(e, "body", None))
+                param = getattr(e, "param", None) or ""
+                if param in ("temperature", "top_p") and "support" in str(e).lower():
+                    raise UnsupportedParamError(param)
                 log.error("bad request to Azure OpenAI: %s", e, extra={"op": op})
                 raise LLMError("The AI service rejected the request", "AI_BAD_REQUEST")
             except (openai.AuthenticationError, openai.PermissionDeniedError, openai.NotFoundError) as e:
@@ -194,27 +215,42 @@ class AzureLLM:
     # ------------------------------------------------------------ chat
     def chat(self, messages: list[dict], *, temperature: float, top_p: float, max_tokens: int,
              response_format: dict | None = None, tools: list | None = None, purpose: str = "chat") -> ChatResult:
-        kwargs: dict[str, Any] = {"model": self.s.chat_deployment, "messages": messages,
-                                  "temperature": temperature, "top_p": top_p, "max_tokens": max_tokens}
+        kwargs: dict[str, Any] = {"model": self.s.chat_deployment, "messages": messages, self.token_param: max_tokens}
+        if self.sampling_supported is not False:
+            kwargs.update(temperature=temperature, top_p=top_p)
         if response_format:
             kwargs["response_format"] = response_format
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
         start = time.perf_counter()
-        resp = self._with_retry(f"chat:{purpose}", lambda: self.client.chat.completions.create(**kwargs))
+        try:
+            resp = self._with_retry(f"chat:{purpose}", lambda: self.client.chat.completions.create(**kwargs))
+            if "temperature" in kwargs:
+                self.sampling_supported = True
+        except UnsupportedParamError as e:
+            log.warning("deployment %s rejects %s; using model default sampling (temperature=1) from now on",
+                        self.s.chat_deployment, e.param, extra={"requested_temperature": temperature})
+            self.sampling_supported = False
+            kwargs.pop("temperature", None)
+            kwargs.pop("top_p", None)
+            resp = self._with_retry(f"chat:{purpose}", lambda: self.client.chat.completions.create(**kwargs))
         latency = round((time.perf_counter() - start) * 1000, 1)
         choice = resp.choices[0]
         u = resp.usage
+        details = getattr(u, "completion_tokens_details", None) if u else None
         result = ChatResult(message=choice.message, finish_reason=choice.finish_reason or "",
                             prompt_tokens=u.prompt_tokens if u else 0, completion_tokens=u.completion_tokens if u else 0,
-                            total_tokens=u.total_tokens if u else 0, latency_ms=latency, raw=resp)
+                            total_tokens=u.total_tokens if u else 0, latency_ms=latency, raw=resp,
+                            sampling_applied="temperature" in kwargs,
+                            reasoning_tokens=getattr(details, "reasoning_tokens", 0) or 0)
         # LLM fundamentals: token usage of EVERY call is logged (read from the API response `usage` field)
         log.info("llm chat call", extra={
             "purpose": purpose, "deployment": self.s.chat_deployment, "prompt_tokens": result.prompt_tokens,
-            "completion_tokens": result.completion_tokens, "total_tokens": result.total_tokens,
-            "finish_reason": result.finish_reason, "latency_ms": latency, "temperature": temperature,
-            "top_p": top_p, "max_tokens": max_tokens,
+            "completion_tokens": result.completion_tokens, "reasoning_tokens": result.reasoning_tokens,
+            "total_tokens": result.total_tokens, "finish_reason": result.finish_reason, "latency_ms": latency,
+            "temperature": temperature if result.sampling_applied else "model-default(1)",
+            "top_p": top_p if result.sampling_applied else "model-default", "max_completion_tokens": max_tokens,
             "est_cost_usd": self.s.cost_usd(result.prompt_tokens, result.completion_tokens)})
         if result.finish_reason == "content_filter":
             raise ContentFilteredError("completion")
