@@ -76,6 +76,24 @@ services:
     healthcheck: *pg-health
     <<: *svc
 
+  ai-db:
+    image: postgres:16-alpine
+    environment: { <<: *db-env, POSTGRES_DB: ai_audit }
+    volumes: [ai-db-data:/var/lib/postgresql/data]
+    healthcheck: *pg-health
+    <<: *svc
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    ports: ["127.0.0.1:${QDRANT_PORT:-6333}:6333"]   # REST API + dashboard at /dashboard (demo evidence)
+    volumes: [qdrant-data:/qdrant/storage]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    <<: *svc
+
   # ------------------------------------------------------------------ microservices
   auth-service:
     build: { context: ., dockerfile: services/auth-service/Dockerfile }
@@ -140,6 +158,56 @@ services:
       rabbitmq: { condition: service_healthy }
     <<: *svc
 
+  document-service:
+    build: { context: ., dockerfile: services/document-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: document-service
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-bank-policies}
+    <<: *svc
+
+  ai-assistant-service:
+    build: { context: ., dockerfile: services/ai-assistant-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: ai-assistant-service
+      DATABASE_URL: postgresql+psycopg://bank:${POSTGRES_PASSWORD}@ai-db:5432/ai_audit
+      QDRANT_URL: http://qdrant:6333
+      DOCUMENT_SERVICE_URL: http://document-service:8000
+      ACCOUNT_SERVICE_URL: http://account-service:8000
+      TRANSACTION_SERVICE_URL: http://transaction-service:8000
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${AZURE_OPENAI_CHAT_DEPLOYMENT:-}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+      CHUNK_SIZE_TOKENS: ${CHUNK_SIZE_TOKENS:-600}
+      CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS:-80}
+      TOP_K: ${TOP_K:-4}
+      SIMILARITY_THRESHOLD: ${SIMILARITY_THRESHOLD:-0.40}
+      MAX_CONTEXT_TOKENS: ${MAX_CONTEXT_TOKENS:-3000}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-bank_docs}
+      TEMPERATURE: ${TEMPERATURE:-0.2}
+      TOP_P: ${TOP_P:-1.0}
+      MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS:-500}
+      MAX_INPUT_CHARS: ${MAX_INPUT_CHARS:-2000}
+      PROMPT_RAG_VERSION: ${PROMPT_RAG_VERSION:-v2}
+      PROMPT_TXN_VERSION: ${PROMPT_TXN_VERSION:-v1}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-3}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-10}
+      PRICE_INPUT_PER_1M: ${PRICE_INPUT_PER_1M:-0.15}
+      PRICE_OUTPUT_PER_1M: ${PRICE_OUTPUT_PER_1M:-0.60}
+      PRICE_EMBEDDING_PER_1M: ${PRICE_EMBEDDING_PER_1M:-0.02}
+    depends_on:
+      ai-db: { condition: service_healthy }
+      qdrant: { condition: service_healthy }
+      document-service: { condition: service_started }
+      account-service: { condition: service_healthy }
+      transaction-service: { condition: service_healthy }
+    <<: *svc
+
   api-gateway:
     build: { context: ., dockerfile: services/api-gateway/Dockerfile }
     environment:
@@ -153,6 +221,8 @@ services:
       account-service: { condition: service_healthy }
       transaction-service: { condition: service_healthy }
       notification-service: { condition: service_healthy }
+      ai-assistant-service: { condition: service_healthy }
+      document-service: { condition: service_started }
     <<: *svc
 
 networks:
@@ -165,3 +235,5 @@ volumes:
   account-db-data:
   transaction-db-data:
   notification-db-data:
+  ai-db-data:
+  qdrant-data:

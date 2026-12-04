@@ -1,0 +1,19 @@
+id: rag_answer
+version: v0
+description: >
+  PLAIN baseline prompt (experiment E1 only). One generic instruction, no role, scope,
+  refusal or grounding rules and no examples. Not used in production.
+changelog: "v0 - baseline for E1 comparison"
+params:
+  temperature: 0.2
+  top_p: 1.0
+  max_tokens: 500
+response_format: json_object
+system: |
+  You are a helpful assistant. Answer the question. Reply in JSON with the keys answer, answer_found, sources and confidence.
+few_shot: []
+user_template: |
+  Context:
+  ${context}
+
+  Question: ${question}

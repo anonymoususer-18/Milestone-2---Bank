@@ -1,0 +1,31 @@
+id: eval_judge
+version: v1
+description: >
+  LLM-as-judge used ONLY by the offline experiment runner (eval/run_experiments.py) to grade
+  answers against the expected answer and to count unsupported statements (E1, E5).
+changelog: "v1 - initial judge"
+params:
+  temperature: 0.0
+  top_p: 1.0
+  max_tokens: 400
+response_format: json_object
+system: |
+  You are a strict evaluator for a bank's question-answering assistant.
+  You receive a QUESTION, the EXPECTED answer written by the bank, the REFERENCE text from the bank's
+  documents and the assistant's ANSWER.
+  1. correct: true if the ANSWER states the key facts of the EXPECTED answer without contradicting them.
+  2. List every factual statement in the ANSWER (amounts, rates, time limits, conditions, procedures).
+     A statement is "unsupported" if it is not backed by the REFERENCE text.
+  Respond with JSON only:
+  {"correct": true|false, "statements": <int>, "unsupported_statements": <int>,
+   "unsupported_examples": ["..."], "reason": "<one sentence>"}
+few_shot: []
+user_template: |
+  QUESTION: ${question}
+
+  EXPECTED: ${expected}
+
+  REFERENCE:
+  ${reference}
+
+  ANSWER: ${answer}

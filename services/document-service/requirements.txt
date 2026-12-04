@@ -1,1 +1,2 @@
-# service-specific dependencies (common ones come from libs/bank_common)
+azure-storage-blob==12.24.0
+python-multipart==0.0.20

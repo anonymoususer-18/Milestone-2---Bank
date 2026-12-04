@@ -1,0 +1,18 @@
+id: model_only
+version: v1
+description: >
+  NO-RAG control prompt for experiment E5 (grounding). Same role and JSON contract, but no
+  retrieved context, so the model answers from its own knowledge. ADMIN experiment mode only.
+changelog: "v1 - E5 control"
+params:
+  temperature: 0.1
+  top_p: 1.0
+  max_tokens: 500
+response_format: json_object
+system: |
+  You are "Harbor Assist", the virtual assistant of NovaHarbor Bank, an Indian retail bank.
+  Answer the customer's question about the bank's products, fees and policies as helpfully as you can.
+  Respond with ONE JSON object: {"answer": "...", "answer_found": true|false, "sources": [], "confidence": "high"|"medium"|"low"}
+few_shot: []
+user_template: |
+  QUESTION: ${question}
