@@ -1,0 +1,167 @@
+# NovaHarbor Bank: whole system with ONE command:   docker compose up -d --build
+# Every service has its own container and its own data store (no shared database).
+
+name: novaharbor
+
+x-pg-health: &pg-health
+  test: ["CMD-SHELL", "pg_isready -U bank -d $${POSTGRES_DB}"]
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+x-db-env: &db-env
+  POSTGRES_USER: bank
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
+x-svc-env: &svc-env
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?set INTERNAL_API_KEY in .env}
+  HTTP_TIMEOUT_SECONDS: "5"
+
+x-rabbit-url: &rabbit-url amqp://${RABBITMQ_USER:-bank}:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}@rabbitmq:5672/%2F
+
+x-svc: &svc
+  restart: unless-stopped
+  networks: [bank-net]
+
+services:
+  # ------------------------------------------------------------------ infrastructure
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-bank}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
+    ports: ["127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"]          # management UI (demo evidence)
+    volumes: [rabbitmq-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    <<: *svc
+
+  auth-db:
+    image: postgres:16-alpine
+    environment: { <<: *db-env, POSTGRES_DB: auth }
+    volumes: [auth-db-data:/var/lib/postgresql/data]
+    healthcheck: *pg-health
+    <<: *svc
+
+  customer-db:
+    image: postgres:16-alpine
+    environment: { <<: *db-env, POSTGRES_DB: customers }
+    volumes: [customer-db-data:/var/lib/postgresql/data]
+    healthcheck: *pg-health
+    <<: *svc
+
+  account-db:
+    image: postgres:16-alpine
+    environment: { <<: *db-env, POSTGRES_DB: accounts }
+    volumes: [account-db-data:/var/lib/postgresql/data]
+    healthcheck: *pg-health
+    <<: *svc
+
+  transaction-db:
+    image: postgres:16-alpine
+    environment: { <<: *db-env, POSTGRES_DB: transactions }
+    volumes: [transaction-db-data:/var/lib/postgresql/data]
+    healthcheck: *pg-health
+    <<: *svc
+
+  notification-db:
+    image: postgres:16-alpine
+    environment: { <<: *db-env, POSTGRES_DB: notifications }
+    volumes: [notification-db-data:/var/lib/postgresql/data]
+    healthcheck: *pg-health
+    <<: *svc
+
+  # ------------------------------------------------------------------ microservices
+  auth-service:
+    build: { context: ., dockerfile: services/auth-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: auth-service
+      DATABASE_URL: postgresql+psycopg://bank:${POSTGRES_PASSWORD}@auth-db:5432/auth
+      RABBITMQ_URL: *rabbit-url
+      JWT_EXPIRES_MINUTES: ${JWT_EXPIRES_MINUTES:-60}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+    depends_on:
+      auth-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    <<: *svc
+
+  customer-service:
+    build: { context: ., dockerfile: services/customer-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: customer-service
+      DATABASE_URL: postgresql+psycopg://bank:${POSTGRES_PASSWORD}@customer-db:5432/customers
+    depends_on:
+      customer-db: { condition: service_healthy }
+    <<: *svc
+
+  account-service:
+    build: { context: ., dockerfile: services/account-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: account-service
+      DATABASE_URL: postgresql+psycopg://bank:${POSTGRES_PASSWORD}@account-db:5432/accounts
+      CUSTOMER_SERVICE_URL: http://customer-service:8000
+    depends_on:
+      account-db: { condition: service_healthy }
+      customer-service: { condition: service_healthy }
+    <<: *svc
+
+  transaction-service:
+    build: { context: ., dockerfile: services/transaction-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: transaction-service
+      DATABASE_URL: postgresql+psycopg://bank:${POSTGRES_PASSWORD}@transaction-db:5432/transactions
+      ACCOUNT_SERVICE_URL: http://account-service:8000
+      RABBITMQ_URL: *rabbit-url
+    depends_on:
+      transaction-db: { condition: service_healthy }
+      account-service: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    <<: *svc
+
+  notification-service:
+    build: { context: ., dockerfile: services/notification-service/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: notification-service
+      DATABASE_URL: postgresql+psycopg://bank:${POSTGRES_PASSWORD}@notification-db:5432/notifications
+      RABBITMQ_URL: *rabbit-url
+    depends_on:
+      notification-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    <<: *svc
+
+  api-gateway:
+    build: { context: ., dockerfile: services/api-gateway/Dockerfile }
+    environment:
+      <<: *svc-env
+      SERVICE_NAME: api-gateway
+      GATEWAY_RATE_LIMIT_PER_MINUTE: ${GATEWAY_RATE_LIMIT_PER_MINUTE:-300}
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8088}:8000"]
+    depends_on:
+      auth-service: { condition: service_healthy }
+      customer-service: { condition: service_healthy }
+      account-service: { condition: service_healthy }
+      transaction-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    <<: *svc
+
+networks:
+  bank-net:
+
+volumes:
+  rabbitmq-data:
+  auth-db-data:
+  customer-db-data:
+  account-db-data:
+  transaction-db-data:
+  notification-db-data:
