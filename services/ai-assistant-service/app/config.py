@@ -22,6 +22,9 @@ class Settings:
     api_version: str = field(default_factory=lambda: os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21"))
     chat_deployment: str = field(default_factory=lambda: os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", ""))
     embedding_deployment: str = field(default_factory=lambda: os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", ""))
+    # optional: embeddings from a second Azure OpenAI resource (e.g. another region with free quota)
+    embedding_endpoint: str = field(default_factory=lambda: os.getenv("AZURE_OPENAI_EMBEDDING_ENDPOINT", ""))
+    embedding_api_key: str = field(default_factory=lambda: os.getenv("AZURE_OPENAI_EMBEDDING_API_KEY", ""))
     llm_timeout: float = field(default_factory=lambda: _f("LLM_TIMEOUT_SECONDS", "30"))
     llm_max_retries: int = field(default_factory=lambda: _i("LLM_MAX_RETRIES", "3"))
 
@@ -60,6 +63,14 @@ class Settings:
                                                                            "http://transaction-service:8000"))
 
     @property
+    def embed_endpoint(self) -> str:
+        return self.embedding_endpoint if self.embedding_endpoint and "<" not in self.embedding_endpoint else self.endpoint
+
+    @property
+    def embed_api_key(self) -> str:
+        return self.embedding_api_key if self.embedding_api_key and "<" not in self.embedding_api_key else self.api_key
+
+    @property
     def azure_configured(self) -> bool:
         vals = [self.endpoint, self.api_key, self.chat_deployment, self.embedding_deployment]
         return all(v and "<" not in v for v in vals)
@@ -73,6 +84,7 @@ class Settings:
         """Effective configuration without secrets (GET /ai/config)."""
         return {
             "chat_deployment": self.chat_deployment, "embedding_deployment": self.embedding_deployment,
+            "embedding_uses_separate_resource": self.embed_endpoint != self.endpoint,
             "api_version": self.api_version, "chunk_size_tokens": self.chunk_size,
             "chunk_overlap_tokens": self.chunk_overlap, "top_k": self.top_k,
             "similarity_threshold": self.similarity_threshold, "max_context_tokens": self.max_context_tokens,

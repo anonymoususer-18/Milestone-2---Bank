@@ -122,6 +122,7 @@ class AzureLLM:
         self.s = settings
         self._sleep = sleep
         self._client = client
+        self._embed_client = client
 
     @property
     def client(self):
@@ -132,6 +133,20 @@ class AzureLLM:
             self._client = AzureOpenAI(azure_endpoint=self.s.endpoint, api_key=self.s.api_key,
                                        api_version=self.s.api_version, timeout=self.s.llm_timeout, max_retries=0)
         return self._client
+
+    @property
+    def embed_client(self):
+        """Same client unless AZURE_OPENAI_EMBEDDING_ENDPOINT points at a second Azure OpenAI resource."""
+        if self._embed_client is None:
+            if self.s.embed_endpoint == self.s.endpoint and self.s.embed_api_key == self.s.api_key:
+                self._embed_client = self.client
+            else:
+                if not self.s.azure_configured:
+                    raise LLMUnavailableError("Azure OpenAI is not configured (see .env)", "AI_NOT_CONFIGURED")
+                self._embed_client = AzureOpenAI(azure_endpoint=self.s.embed_endpoint, api_key=self.s.embed_api_key,
+                                                 api_version=self.s.api_version, timeout=self.s.llm_timeout,
+                                                 max_retries=0)
+        return self._embed_client
 
     # ------------------------------------------------------------ retry core
     def _with_retry(self, op: str, fn: Callable[[], Any]) -> Any:
@@ -208,7 +223,7 @@ class AzureLLM:
     # ------------------------------------------------------------ embeddings
     def embed(self, texts: list[str], purpose: str = "embed") -> tuple[list[list[float]], int]:
         start = time.perf_counter()
-        resp = self._with_retry(f"embed:{purpose}", lambda: self.client.embeddings.create(
+        resp = self._with_retry(f"embed:{purpose}", lambda: self.embed_client.embeddings.create(
             model=self.s.embedding_deployment, input=texts))
         tokens = resp.usage.total_tokens if resp.usage else 0
         log.info("llm embedding call", extra={
