@@ -225,6 +225,34 @@ services:
       document-service: { condition: service_started }
     <<: *svc
 
+  # ------------------------------------------------------------------ tools (not started by `up`)
+  eval-runner:
+    profiles: ["tools"]
+    build: { context: ., dockerfile: services/ai-assistant-service/Dockerfile }
+    working_dir: /work
+    command: ["python", "eval/run_experiments.py", "--exp", "all"]
+    user: root
+    volumes:
+      - ./eval:/work/eval
+      - ./sample-docs:/work/sample-docs:ro
+      - ./prompts:/app/prompts:ro
+    environment:
+      SERVICE_NAME: eval-runner
+      GATEWAY_URL: http://api-gateway:8000
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${AZURE_OPENAI_CHAT_DEPLOYMENT:-}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+      PRICE_INPUT_PER_1M: ${PRICE_INPUT_PER_1M:-0.15}
+      PRICE_OUTPUT_PER_1M: ${PRICE_OUTPUT_PER_1M:-0.60}
+      PRICE_EMBEDDING_PER_1M: ${PRICE_EMBEDDING_PER_1M:-0.02}
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    networks: [bank-net]
+
 networks:
   bank-net:
 
