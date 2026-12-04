@@ -145,7 +145,7 @@ All configuration is through environment variables (see `.env.example`). The mos
 |---|---|---|
 | `CHUNK_SIZE_TOKENS` / `CHUNK_OVERLAP_TOKENS` | 600 / 80 | Chunking (E3) |
 | `TOP_K` | 4 | Chunks retrieved (E4) |
-| `SIMILARITY_THRESHOLD` | 0.40 | Minimum cosine similarity, else "not found" (E0) |
+| `SIMILARITY_THRESHOLD` | 0.36 | Minimum cosine similarity, else "not found" (E0) |
 | `TEMPERATURE` / `TOP_P` / `MAX_OUTPUT_TOKENS` | 0.2 / 1.0 / 500 | Policy-answer generation (E2) |
 | `MAX_INPUT_CHARS` | 2000 | Longer questions are rejected with 413 |
 | `PROMPT_RAG_VERSION` | v2 | Active `prompts/rag_answer/<v>.yaml` (E1) |

@@ -32,7 +32,7 @@ class Settings:
     chunk_size: int = field(default_factory=lambda: _i("CHUNK_SIZE_TOKENS", "600"))
     chunk_overlap: int = field(default_factory=lambda: _i("CHUNK_OVERLAP_TOKENS", "80"))
     top_k: int = field(default_factory=lambda: _i("TOP_K", "4"))
-    similarity_threshold: float = field(default_factory=lambda: _f("SIMILARITY_THRESHOLD", "0.40"))
+    similarity_threshold: float = field(default_factory=lambda: _f("SIMILARITY_THRESHOLD", "0.36"))
     max_context_tokens: int = field(default_factory=lambda: _i("MAX_CONTEXT_TOKENS", "3000"))
     collection: str = field(default_factory=lambda: os.getenv("QDRANT_COLLECTION", "bank_docs"))
     qdrant_url: str = field(default_factory=lambda: os.getenv("QDRANT_URL", "http://qdrant:6333"))
