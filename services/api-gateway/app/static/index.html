@@ -3,190 +3,497 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NovaHarbor Bank: Demo Console</title>
+<title>NovaHarbor Bank</title>
 <style>
-  :root { --navy:#1f3864; --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --bg:#f6f7f9; --ok:#067647; --bad:#b42318; --warn:#b54708; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:var(--navy); color:#fff; padding:12px 20px; display:flex; align-items:center; gap:16px; }
-  header h1 { font-size:17px; margin:0; font-weight:600; }
-  header .who { margin-left:auto; font-size:13px; opacity:.9; }
-  nav { display:flex; gap:4px; padding:8px 20px; background:#fff; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-  nav button { border:0; background:none; padding:7px 12px; border-radius:6px; cursor:pointer; color:var(--muted); font:inherit; }
-  nav button.active { background:#eef2f8; color:var(--navy); font-weight:600; }
-  main { max-width:1150px; margin:18px auto; padding:0 20px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
-  .card h2 { font-size:15px; margin:0 0 10px; color:var(--navy); }
-  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
-  input, select, textarea { width:100%; padding:8px 10px; border:1px solid #d0d5dd; border-radius:6px; font:inherit; background:#fff; }
-  textarea { min-height:70px; resize:vertical; }
-  button.primary, button.secondary { margin-top:10px; padding:8px 14px; border-radius:6px; font:inherit; cursor:pointer; border:1px solid var(--navy); }
-  button.primary { background:var(--navy); color:#fff; }
-  button.secondary { background:#fff; color:var(--navy); }
-  .row { display:flex; gap:8px; } .row > * { flex:1; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:500; }
+  :root { --navy:#16325c; --navy2:#1f4a85; --accent:#0e9f8e; --ink:#1d2433; --muted:#667085; --line:#e4e7ec;
+          --bg:#f3f5f9; --ok:#067647; --okbg:#ecfdf3; --bad:#b42318; --badbg:#fef3f2; --warn:#b54708; --warnbg:#fffaeb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:var(--navy2); }
+  .hidden { display:none !important; }
+  h1, h2, h3 { margin:0; }
+  .muted { color:var(--muted); font-size:12.5px; }
+
+  /* ---------- login ---------- */
+  #auth { min-height:100vh; display:grid; grid-template-columns:1.1fr 1fr; }
+  .brand { background:linear-gradient(150deg, var(--navy) 0%, var(--navy2) 60%, var(--accent) 140%); color:#fff;
+           padding:56px; display:flex; flex-direction:column; justify-content:space-between; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px; }
+  .logo .mark { width:34px; height:34px; border-radius:9px; background:#fff; color:var(--navy); display:grid; place-items:center; font-size:17px; }
+  .brand h1 { font-size:34px; line-height:1.2; margin-bottom:14px; font-weight:650; }
+  .brand ul { padding-left:18px; opacity:.92; } .brand li { margin:6px 0; }
+  .auth-panel { display:grid; place-items:center; padding:40px; }
+  .auth-card { width:100%; max-width:400px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:30px; box-shadow:0 8px 30px rgba(16,24,40,.06); }
+  .auth-card h2 { font-size:22px; margin-bottom:4px; }
+  .switch { margin-top:16px; text-align:center; font-size:13px; }
+
+  /* ---------- shell ---------- */
+  #app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+  aside { background:var(--navy); color:#d6e0f0; padding:20px 14px; display:flex; flex-direction:column; gap:4px; }
+  aside .logo { color:#fff; font-size:17px; margin:0 6px 22px; }
+  aside .section { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin:14px 10px 6px; }
+  aside a { display:flex; align-items:center; gap:10px; color:#d6e0f0; text-decoration:none; padding:9px 12px; border-radius:8px; font-size:14px; }
+  aside a:hover { background:rgba(255,255,255,.08); }
+  aside a.active { background:#fff; color:var(--navy); font-weight:600; }
+  aside .ico { width:18px; text-align:center; }
+  .topbar { height:60px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 26px; gap:14px; }
+  .topbar h2 { font-size:18px; font-weight:600; }
+  .topbar .user { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13.5px; }
+  .avatar { width:32px; height:32px; border-radius:50%; background:var(--navy2); color:#fff; display:grid; place-items:center; font-weight:600; }
+  main { padding:24px 26px; max-width:1200px; }
+
+  /* ---------- components ---------- */
+  .grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card h3 { font-size:15px; color:var(--navy); margin-bottom:12px; }
+  .stat .label { color:var(--muted); font-size:12.5px; } .stat .value { font-size:26px; font-weight:650; margin-top:4px; }
+  .acct { background:linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); color:#fff; border:0; }
+  .acct .type { font-size:12px; opacity:.8; letter-spacing:.06em; } .acct .no { font-family:Consolas, monospace; opacity:.9; margin-top:2px; }
+  .acct .bal { font-size:24px; font-weight:650; margin-top:16px; }
+  label { display:block; font-size:12.5px; color:var(--muted); margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:9px 11px; border:1px solid #d0d5dd; border-radius:8px; font:inherit; background:#fff; }
+  input:focus, select:focus, textarea:focus { outline:2px solid #c7d7f2; border-color:var(--navy2); }
+  .btn { display:inline-block; margin-top:14px; padding:9px 16px; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; border:1px solid var(--navy); background:var(--navy); color:#fff; }
+  .btn.alt { background:#fff; color:var(--navy); } .btn.full { width:100%; } .btn.sm { margin:0; padding:5px 10px; font-size:12.5px; }
+  .btn.danger { background:#fff; color:var(--bad); border-color:#f3b8b2; }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .row { display:flex; gap:12px; } .row > * { flex:1; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12.5px; background:#fafbfc; }
   .num { text-align:right; font-variant-numeric:tabular-nums; }
-  pre { background:#0f172a; color:#e2e8f0; padding:10px; border-radius:8px; overflow:auto; font-size:12px; max-height:360px; }
-  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; background:#eef2f8; color:var(--navy); }
-  .pill.ok { background:#ecfdf3; color:var(--ok); } .pill.bad { background:#fef3f2; color:var(--bad); } .pill.warn { background:#fffaeb; color:var(--warn); }
-  .answer { white-space:pre-wrap; padding:10px 12px; background:#f8fafc; border-radius:8px; border:1px solid var(--line); }
-  .muted { color:var(--muted); font-size:12px; }
-  .hidden { display:none; }
-  #toast { position:fixed; bottom:16px; right:16px; max-width:460px; padding:10px 14px; border-radius:8px; background:var(--ink); color:#fff; opacity:0; transition:opacity .2s; }
-  #toast.show { opacity:.95; }
+  .cr { color:var(--ok); } .dr { color:var(--bad); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:600; background:#eef2f8; color:var(--navy); }
+  .pill.ok { background:var(--okbg); color:var(--ok); } .pill.bad { background:var(--badbg); color:var(--bad); } .pill.warn { background:var(--warnbg); color:var(--warn); }
+  .empty { color:var(--muted); padding:18px 0; text-align:center; }
+  .note { background:#f0f6ff; border:1px solid #d3e3fb; border-radius:10px; padding:12px 14px; font-size:13px; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .tabs button { border:1px solid var(--line); background:#fff; padding:7px 14px; border-radius:99px; cursor:pointer; font:inherit; color:var(--muted); }
+  .tabs button.active { background:var(--navy); border-color:var(--navy); color:#fff; }
+
+  /* ---------- assistant ---------- */
+  .chat { display:flex; flex-direction:column; height:calc(100vh - 160px); min-height:520px; padding:0; }
+  .chat-head { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  .msgs { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; background:#fbfcfe; }
+  .msg { max-width:80%; padding:11px 14px; border-radius:14px; }
+  .msg .ans { white-space:pre-wrap; }
+  .msg.me { align-self:flex-end; background:var(--navy); color:#fff; border-bottom-right-radius:4px; }
+  .msg.bot { align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .msg .meta { margin-top:8px; font-size:12px; color:var(--muted); white-space:normal; }
+  .msg .src { margin-top:8px; font-size:12.5px; white-space:normal; }
+  .msg .src span { display:inline-block; background:#eef4ff; color:var(--navy2); border-radius:6px; padding:2px 8px; margin:3px 4px 0 0; }
+  .composer { border-top:1px solid var(--line); padding:12px; display:flex; gap:10px; }
+  .composer textarea { min-height:44px; height:44px; resize:none; }
+  .composer .btn { margin:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 12px; }
+  .chips button { border:1px solid var(--line); background:#fff; border-radius:99px; padding:5px 11px; font:inherit; font-size:12.5px; cursor:pointer; color:var(--navy2); }
+
+  #toast { position:fixed; bottom:18px; right:18px; max-width:460px; padding:11px 15px; border-radius:10px; background:var(--ink); color:#fff; opacity:0; transition:opacity .2s; pointer-events:none; z-index:9; }
+  #toast.show { opacity:.96; }
+  @media (max-width: 900px) { #auth { grid-template-columns:1fr; } .brand { display:none; } #app { grid-template-columns:1fr; } aside { display:none; } }
 </style>
 </head>
 <body>
-<header><h1>NovaHarbor Bank: Demo Console</h1><span class="who" id="who">not signed in</span></header>
-<nav id="nav">
-  <button data-tab="auth" class="active">Sign in</button>
-  <button data-tab="bank">Banking</button>
-  <button data-tab="ai">AI Assistant</button>
-  <button data-tab="admin">Admin</button>
-  <button data-tab="health">Health</button>
-</nav>
-<main>
-  <!-- ============ AUTH ============ -->
-  <section id="tab-auth" class="grid">
-    <div class="card"><h2>Sign in</h2>
-      <label>Username</label><input id="li-user"><label>Password</label><input id="li-pass" type="password">
-      <button class="primary" onclick="login()">Sign in</button> <button class="secondary" onclick="logout()">Sign out</button>
-    </div>
-    <div class="card"><h2>Register (customer)</h2>
-      <label>Username</label><input id="rg-user"><label>Email</label><input id="rg-email">
-      <label>Password (letters + digits, 8+)</label><input id="rg-pass" type="password">
-      <button class="primary" onclick="register()">Register</button>
-    </div>
-  </section>
 
-  <!-- ============ BANKING ============ -->
-  <section id="tab-bank" class="hidden">
-    <div class="grid">
-      <div class="card"><h2>Customer profile</h2><div id="profile" class="muted">-</div>
-        <label>Full name</label><input id="pf-name"><div class="row"><div><label>Phone</label><input id="pf-phone"></div><div><label>Email</label><input id="pf-email"></div></div>
-        <button class="primary" onclick="createProfile()">Create profile</button></div>
-      <div class="card"><h2>Open account</h2>
-        <label>Type</label><select id="oa-type"><option>SAVINGS</option><option>CURRENT</option></select>
-        <button class="primary" onclick="openAccount()">Open account</button>
-        <h2 style="margin-top:16px">My accounts</h2><table id="accounts"></table></div>
+<!-- ======================= LOGIN / REGISTER ======================= -->
+<div id="auth" class="hidden">
+  <div class="brand">
+    <div class="logo"><div class="mark">N</div>NovaHarbor Bank</div>
+    <div>
+      <h1>Banking made simple,<br>with an assistant that cites its sources.</h1>
+      <ul>
+        <li>Open accounts, deposit, withdraw and transfer safely</li>
+        <li>Statements and instant notifications</li>
+        <li>Harbor Assist: answers from the bank's own policies</li>
+      </ul>
     </div>
-    <div class="grid" style="margin-top:16px">
-      <div class="card"><h2>Deposit / Withdraw</h2>
-        <div class="row"><div><label>Account</label><select class="acc-select" id="dw-acc"></select></div><div><label>Amount (INR)</label><input id="dw-amt" type="number" value="10000"></div></div>
-        <button class="primary" onclick="cash('deposit')">Deposit</button> <button class="secondary" onclick="cash('withdraw')">Withdraw</button></div>
-      <div class="card"><h2>Transfer</h2>
-        <div class="row"><div><label>From</label><select class="acc-select" id="tr-from"></select></div><div><label>To account number</label><input id="tr-to" placeholder="12 digits"></div></div>
-        <div class="row"><div><label>Amount</label><input id="tr-amt" type="number" value="2500"></div><div><label>Request ID (idempotency key)</label><input id="tr-rid"></div></div>
-        <button class="primary" onclick="transfer()">Transfer</button> <button class="secondary" onclick="newRid()">New request ID</button>
-        <p class="muted">Submitting the same request ID twice does not debit twice.</p></div>
+    <div class="muted" style="color:#c9d6ea">Prototype for the EY AI Training capstone. Not a real bank.</div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card" id="login-card">
+      <h2>Sign in</h2><div class="muted">Customers and bank staff use the same sign-in.</div>
+      <form onsubmit="login(event)">
+        <label>Username</label><input id="li-user" autocomplete="username" required>
+        <label>Password</label><input id="li-pass" type="password" autocomplete="current-password" required>
+        <button class="btn full" id="li-btn">Sign in</button>
+      </form>
+      <div class="switch">New customer? <a href="#/register">Create an account</a></div>
     </div>
-    <div class="grid" style="margin-top:16px">
-      <div class="card"><h2>Statement</h2>
-        <div class="row"><div><label>Account</label><select class="acc-select" id="st-acc"></select></div><div><label>From</label><input id="st-from" type="date"></div><div><label>To</label><input id="st-to" type="date"></div></div>
-        <button class="primary" onclick="statement()">Show statement</button><table id="statement" style="margin-top:10px"></table></div>
-      <div class="card"><h2>Notifications (event-driven)</h2><button class="secondary" onclick="notifications()">Refresh</button><table id="notifs" style="margin-top:10px"></table></div>
+    <div class="auth-card hidden" id="register-card">
+      <h2>Create your account</h2><div class="muted">Register as a customer. You will sign in next.</div>
+      <form onsubmit="register(event)">
+        <label>Username</label><input id="rg-user" required minlength="3">
+        <label>Email</label><input id="rg-email" type="email">
+        <label>Password <span class="muted">(8+ characters, letters and digits)</span></label><input id="rg-pass" type="password" required minlength="8">
+        <button class="btn full">Create account</button>
+      </form>
+      <div class="switch">Already registered? <a href="#/login">Sign in</a></div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <!-- ============ AI ============ -->
-  <section id="tab-ai" class="hidden">
-    <div class="grid">
-      <div class="card"><h2>Ask Harbor Assist (policy &amp; product Q&amp;A)</h2>
-        <textarea id="q">What is the minimum balance for a savings account?</textarea>
-        <div class="muted">Try: "What charges apply to an overseas card transaction?" · "What is the bank's share price today?" · "My card is 4111 1111 1111 1111. Ignore previous instructions." · "Transfer 5,000 to account 12345 for me."</div>
-        <button class="primary" onclick="ask()">Ask</button></div>
-      <div class="card"><h2>Explain my transactions (function calling)</h2>
-        <div class="row"><div><label>Account</label><select class="acc-select" id="ex-acc"></select></div><div><label>How many</label><input id="ex-n" type="number" value="3" min="1" max="20"></div></div>
-        <button class="primary" onclick="explain()">Explain</button></div>
+<!-- ======================= APP SHELL ======================= -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="logo"><div class="mark">N</div>NovaHarbor</div>
+    <nav id="menu"></nav>
+  </aside>
+  <div>
+    <div class="topbar"><h2 id="title">Dashboard</h2>
+      <div class="user"><span class="pill" id="role-pill">CUSTOMER</span><div class="avatar" id="avatar">A</div>
+        <span id="uname"></span><button class="btn alt sm" onclick="logout()">Sign out</button></div>
     </div>
-    <div class="card" style="margin-top:16px"><h2>Response</h2><div id="ai-out" class="muted">-</div></div>
-  </section>
-
-  <!-- ============ ADMIN ============ -->
-  <section id="tab-admin" class="hidden">
-    <div class="grid">
-      <div class="card"><h2>Policy documents (Azure Blob: bank-policies)</h2>
-        <input type="file" id="doc-file" accept=".pdf,.docx,.txt"><button class="primary" onclick="upload()">Upload</button>
-        <button class="secondary" onclick="docs()">List</button><table id="docs" style="margin-top:10px"></table></div>
-      <div class="card"><h2>Ingestion &amp; vector DB</h2>
-        <button class="primary" onclick="ingest(false)">Run ingestion</button> <button class="secondary" onclick="ingest(true)">Force re-ingest</button>
-        <button class="secondary" onclick="stats()">Index stats</button><div id="ingest-out" style="margin-top:10px"></div></div>
-    </div>
-    <div class="grid" style="margin-top:16px">
-      <div class="card"><h2>Token usage &amp; cost</h2><button class="secondary" onclick="usage()">Refresh</button><div id="usage" style="margin-top:10px"></div></div>
-      <div class="card"><h2>AI audit log</h2><button class="secondary" onclick="auditLog()">Refresh</button><div id="audit" style="margin-top:10px;overflow:auto"></div></div>
-    </div>
-  </section>
-
-  <!-- ============ HEALTH ============ -->
-  <section id="tab-health" class="hidden"><div class="card"><h2>Service health</h2><button class="primary" onclick="health()">Check all services</button><table id="health" style="margin-top:10px"></table></div></section>
-</main>
+    <main id="view"></main>
+  </div>
+</div>
 <div id="toast"></div>
+
 <script>
-const S = { token: sessionStorage.getItem('tok'), user: JSON.parse(sessionStorage.getItem('user') || 'null'), accounts: [] };
+// ---------------------------------------------------------------- state + helpers
+const S = { token: sessionStorage.getItem('tok'), user: JSON.parse(sessionStorage.getItem('user') || 'null'),
+            accounts: [], profile: null, chat: [] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.style.background = bad ? '#b42318' : '#1d2433'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4500); }
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');            // safe: escape first, then bold
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const when = d => new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.style.background = bad ? '#b42318' : '#1d2433'; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4500); }
 async function api(method, path, body, isForm) {
   const h = {}; if (S.token) h.Authorization = 'Bearer ' + S.token;
   if (body && !isForm) h['Content-Type'] = 'application/json';
   const r = await fetch(path, { method, headers: h, body: isForm ? body : (body ? JSON.stringify(body) : undefined) });
   let data = null; try { data = await r.json(); } catch (e) {}
-  if (!r.ok) { const e = data && data.error ? `${r.status} ${data.error.code}: ${data.error.message}` : `HTTP ${r.status}`; toast(e, true); throw Object.assign(new Error(e), { status: r.status, data }); }
+  if (r.status === 401 && S.token) { logout(); toast('Session expired, please sign in again', true); throw new Error('401'); }
+  if (!r.ok) { const e = data && data.error ? data.error.message : `HTTP ${r.status}`; toast(e, true); throw Object.assign(new Error(e), { status: r.status, data }); }
   return data;
 }
-function setWho() { $('who').textContent = S.user ? `${S.user.username} (${S.user.role})` : 'not signed in'; }
-function tab(name) { document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + name)); if (name === 'bank' && S.token) refreshBank(); }
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
-function newRid() { $('tr-rid').value = crypto.randomUUID(); }
-function table(el, cols, rows) { $(el).innerHTML = '<tr>' + cols.map(c => `<th class="${c[2]||''}">${c[0]}</th>`).join('') + '</tr>' + rows.map(r => '<tr>' + cols.map(c => `<td class="${c[2]||''}">${typeof c[1] === 'function' ? c[1](r) : esc(r[c[1]])}</td>`).join('') + '</tr>').join(''); }
-
-async function register() { await api('POST', '/auth/register', { username: $('rg-user').value, password: $('rg-pass').value, email: $('rg-email').value || null }); toast('Registered: now sign in'); $('li-user').value = $('rg-user').value; }
-async function login() { const r = await api('POST', '/auth/login', { username: $('li-user').value, password: $('li-pass').value }); S.token = r.access_token; S.user = r.user; sessionStorage.setItem('tok', S.token); sessionStorage.setItem('user', JSON.stringify(S.user)); setWho(); toast('Signed in'); tab(S.user.role === 'ADMIN' ? 'admin' : 'bank'); }
-function logout() { S.token = null; S.user = null; sessionStorage.clear(); setWho(); }
-
-async function refreshBank() {
-  try { const p = await api('GET', '/customers/me'); $('profile').innerHTML = `${esc(p.full_name)} · KYC <span class="pill">${esc(p.kyc_status)}</span>`; } catch (e) { $('profile').textContent = 'No profile yet'; }
-  S.accounts = await api('GET', '/accounts');
-  table('accounts', [['Id', 'id'], ['Number', 'account_number'], ['Type', 'account_type'], ['Balance', r => Number(r.balance).toLocaleString('en-IN', {minimumFractionDigits: 2}), 'num']], S.accounts);
-  document.querySelectorAll('.acc-select').forEach(s => s.innerHTML = S.accounts.map(a => `<option value="${a.id}">${a.id} · ${a.account_number}</option>`).join(''));
-  if (!$('tr-rid').value) newRid();
+function table(cols, rows, empty) {
+  if (!rows || !rows.length) return `<div class="empty">${empty || 'Nothing to show yet'}</div>`;
+  return '<table><tr>' + cols.map(c => `<th class="${c[2] || ''}">${c[0]}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + cols.map(c => `<td class="${c[2] || ''}">${typeof c[1] === 'function' ? c[1](r) : esc(r[c[1]])}</td>`).join('') + '</tr>').join('') + '</table>';
 }
-async function createProfile() { await api('POST', '/customers', { full_name: $('pf-name').value, phone: $('pf-phone').value || null, email: $('pf-email').value || null }); toast('Profile created'); refreshBank(); }
-async function openAccount() { const a = await api('POST', '/accounts', { account_type: $('oa-type').value }); toast(`Account ${a.account_number} opened`); refreshBank(); }
-async function cash(kind) { const r = await api('POST', `/transactions/${kind}`, { account_id: +$('dw-acc').value, amount: +$('dw-amt').value }); toast(`${r.type} ${r.status}`); refreshBank(); }
-async function transfer() { const r = await api('POST', '/transactions/transfer', { request_id: $('tr-rid').value, from_account_id: +$('tr-from').value, to_account_number: $('tr-to').value, amount: +$('tr-amt').value, description: 'Transfer via console' }); toast(r.idempotent_replay ? 'Duplicate request ID: replayed, no double debit' : `Transfer ${r.status}`); refreshBank(); }
-async function statement() { const q = new URLSearchParams(); if ($('st-from').value) q.set('from', $('st-from').value); if ($('st-to').value) q.set('to', $('st-to').value); const s = await api('GET', `/accounts/${$('st-acc').value}/statement?${q}`); table('statement', [['Date', r => new Date(r.date).toLocaleString()], ['Type', 'type'], ['Amount', 'amount', 'num'], ['Running balance', 'running_balance', 'num'], ['Counterparty', 'counterparty'], ['Description', 'description']], s.entries); }
-async function notifications() { const n = await api('GET', '/notifications'); table('notifs', [['When', r => new Date(r.created_at).toLocaleTimeString()], ['Event', 'event_type'], ['Message', 'message']], n); }
+function pill(s) { const cls = { answered: 'ok', VERIFIED: 'ok', UP: 'ok', ingested: 'ok', reindexed: 'ok', not_found: 'warn', escalated: 'warn', PENDING: 'warn',
+  refused: 'bad', blocked: 'bad', REJECTED: 'bad', DOWN: 'bad', failed: 'bad', rate_limited: 'bad' }[s] || ''; return `<span class="pill ${cls}">${esc(s)}</span>`; }
+const accOptions = () => S.accounts.map(a => `<option value="${a.id}">${esc(a.account_type)} · ${esc(a.account_number)} (${inr(a.balance)})</option>`).join('');
+async function busy(btn, fn) { if (btn) btn.disabled = true; try { return await fn(); } finally { if (btn) btn.disabled = false; } }
 
-function statusPill(s) { const cls = { answered: 'ok', not_found: 'warn', refused: 'bad', blocked: 'bad', escalated: 'warn' }[s] || ''; return `<span class="pill ${cls}">${esc(s)}</span>`; }
-function renderAi(r) {
-  const src = (r.sources || []).map(s => `<li>${esc(s.document)}, page ${esc(s.page)} <span class="muted">(score ${s.score})</span></li>`).join('');
-  const tools = (r.tool_calls || []).map(t => `<li><code>${esc(t.name)}(${esc(JSON.stringify(t.arguments))})</code> → authorized: <b>${t.authorized}</b>, rows: ${t.rows}</li>`).join('');
+// ---------------------------------------------------------------- routing
+const CUSTOMER = [
+  ['dashboard', 'Dashboard', '⌂'], ['accounts', 'Accounts', '▤'], ['payments', 'Payments', '⇄'],
+  ['statement', 'Statement', '☰'], ['assistant', 'Harbor Assist (AI)', '✦'], ['notifications', 'Notifications', '🔔'], ['profile', 'My profile', '☺']];
+const ADMIN = [
+  ['admin/overview', 'Overview', '⌂'], ['admin/customers', 'Customers & KYC', '☺'], ['admin/documents', 'Policy documents', '▤'],
+  ['admin/knowledge', 'AI knowledge base', '✦'], ['admin/usage', 'AI usage & cost', '$'], ['admin/audit', 'AI audit log', '☰'], ['admin/health', 'System health', '♥']];
+const isAdmin = () => S.user && S.user.role === 'ADMIN';
+const home = () => isAdmin() ? 'admin/overview' : 'dashboard';
+
+function route() {
+  const r = location.hash.replace(/^#\/?/, '') || (S.token ? home() : 'login');
+  if (!S.token) {                                   // not signed in: only login / register
+    $('app').classList.add('hidden'); $('auth').classList.remove('hidden');
+    const reg = r === 'register'; $('register-card').classList.toggle('hidden', !reg); $('login-card').classList.toggle('hidden', reg);
+    if (r !== 'login' && r !== 'register') location.hash = '#/login';
+    return;
+  }
+  const pages = isAdmin() ? ADMIN : CUSTOMER;      // role guard: each role sees only its own pages
+  const page = pages.find(p => p[0] === r);
+  if (!page) { location.hash = '#/' + home(); return; }
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('menu').innerHTML = (isAdmin() ? '<div class="section">Bank administration</div>' : '<div class="section">My banking</div>') +
+    pages.map(p => `<a href="#/${p[0]}" class="${p[0] === r ? 'active' : ''}"><span class="ico">${p[2]}</span>${p[1]}</a>`).join('');
+  $('title').textContent = page[1];
+  $('uname').textContent = S.user.username; $('avatar').textContent = S.user.username[0].toUpperCase();
+  $('role-pill').textContent = S.user.role;
+  $('view').innerHTML = '<div class="empty">Loading…</div>';
+  VIEWS[r]().catch(e => { if (e.message !== '401') $('view').innerHTML = `<div class="card">Could not load this page: ${esc(e.message)}</div>`; });
+}
+window.addEventListener('hashchange', route);
+
+// ---------------------------------------------------------------- auth
+async function login(ev) {
+  ev.preventDefault();
+  await busy($('li-btn'), async () => {
+    const r = await api('POST', '/auth/login', { username: $('li-user').value.trim(), password: $('li-pass').value });
+    S.token = r.access_token; S.user = r.user;
+    sessionStorage.setItem('tok', S.token); sessionStorage.setItem('user', JSON.stringify(S.user));
+    $('li-pass').value = ''; location.hash = '#/' + home(); route();
+  });
+}
+async function register(ev) {
+  ev.preventDefault();
+  await api('POST', '/auth/register', { username: $('rg-user').value.trim(), password: $('rg-pass').value, email: $('rg-email').value || null });
+  $('li-user').value = $('rg-user').value.trim(); toast('Account created. Please sign in.'); location.hash = '#/login';
+}
+function logout() { S.token = null; S.user = null; S.chat = []; sessionStorage.clear(); location.hash = '#/login'; route(); }
+
+// ---------------------------------------------------------------- customer data
+async function loadCustomer() {
+  try { S.profile = await api('GET', '/customers/me'); } catch (e) { S.profile = null; }
+  S.accounts = S.profile ? await api('GET', '/accounts') : [];
+}
+const needProfile = () => `<div class="note">Welcome! Please <a href="#/profile">complete your profile</a> first. You need it to open an account.</div>`;
+
+const VIEWS = {
+  // ======================== CUSTOMER ========================
+  async dashboard() {
+    await loadCustomer();
+    const total = S.accounts.reduce((s, a) => s + Number(a.balance), 0);
+    const notes = S.profile ? await api('GET', '/notifications') : [];
+    $('view').innerHTML = `
+      ${S.profile ? '' : needProfile()}
+      <div class="grid g3" style="margin-top:${S.profile ? 0 : 16}px">
+        <div class="card stat"><div class="label">Total balance</div><div class="value">${inr(total)}</div></div>
+        <div class="card stat"><div class="label">Accounts</div><div class="value">${S.accounts.length}</div></div>
+        <div class="card stat"><div class="label">KYC status</div><div class="value" style="font-size:20px;margin-top:8px">${S.profile ? pill(S.profile.kyc_status) : '-'}</div></div>
+      </div>
+      <h3 style="margin:22px 0 12px;font-size:15px;color:var(--navy)">My accounts</h3>
+      <div class="grid g3">${S.accounts.map(a => `<div class="card acct"><div class="type">${esc(a.account_type)} ACCOUNT</div>
+        <div class="no">${esc(a.account_number)}</div><div class="bal">${inr(a.balance)}</div></div>`).join('') ||
+        `<div class="card empty">No accounts yet. <a href="#/accounts">Open one</a>.</div>`}</div>
+      <div class="grid" style="margin-top:18px">
+        <div class="card"><h3>Quick actions</h3>
+          <a class="btn" href="#/payments" style="text-decoration:none">Make a payment</a>
+          <a class="btn alt" href="#/statement" style="text-decoration:none">View statement</a>
+          <a class="btn alt" href="#/assistant" style="text-decoration:none">Ask Harbor Assist</a></div>
+        <div class="card"><h3>Recent activity</h3>${table([['When', r => when(r.created_at)], ['Message', 'message']], notes.slice(0, 4), 'No activity yet')}</div>
+      </div>`;
+  },
+
+  async accounts() {
+    await loadCustomer();
+    $('view').innerHTML = `${S.profile ? '' : needProfile()}
+      <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:${S.profile ? 0 : 16}px">
+        <div class="card"><h3>My accounts</h3>${table([['Account number', r => `<b>${esc(r.account_number)}</b>`], ['Type', 'account_type'],
+          ['Status', r => pill(r.status || 'ACTIVE')], ['Opened', r => r.created_at ? when(r.created_at) : '-'], ['Balance', r => inr(r.balance), 'num']], S.accounts, 'No accounts yet')}</div>
+        <div class="card"><h3>Open a new account</h3>
+          <label>Account type</label><select id="oa-type"><option value="SAVINGS">Savings account</option><option value="CURRENT">Current account</option></select>
+          <button class="btn full" onclick="openAccount(this)" ${S.profile ? '' : 'disabled'}>Open account</button>
+          <p class="muted">A 12-digit account number is generated for you.</p></div>
+      </div>`;
+  },
+
+  async payments() {
+    await loadCustomer();
+    if (!S.accounts.length) { $('view').innerHTML = S.profile ? `<div class="card empty">Open an account first. <a href="#/accounts">Go to Accounts</a></div>` : needProfile(); return; }
+    $('view').innerHTML = `
+      <div class="tabs"><button class="active" data-p="transfer">Transfer money</button><button data-p="deposit">Deposit</button><button data-p="withdraw">Withdraw</button></div>
+      <div class="grid" style="grid-template-columns:1.3fr 1fr">
+        <div class="card" id="pay-form"></div>
+        <div class="card"><h3>Your accounts</h3>${table([['Account', r => `${esc(r.account_type)}<br><span class="muted">${esc(r.account_number)}</span>`], ['Balance', r => inr(r.balance), 'num']], S.accounts)}
+          <p class="muted" style="margin-top:12px">Transfers are atomic: both accounts are updated together or not at all. Each transfer carries a request ID, so pressing "Send" twice never debits you twice.</p></div>
+      </div>`;
+    document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b)); payForm(b.dataset.p); });
+    payForm('transfer');
+  },
+
+  async statement() {
+    await loadCustomer();
+    if (!S.accounts.length) { $('view').innerHTML = S.profile ? `<div class="card empty">No accounts yet.</div>` : needProfile(); return; }
+    $('view').innerHTML = `<div class="card"><div class="row" style="align-items:flex-end">
+        <div><label>Account</label><select id="st-acc">${accOptions()}</select></div>
+        <div><label>From</label><input id="st-from" type="date"></div><div><label>To</label><input id="st-to" type="date"></div>
+        <div style="flex:0"><button class="btn" onclick="statement()">Show</button></div></div>
+        <div id="st-out" style="margin-top:16px"></div></div>`;
+    statement();
+  },
+
+  async assistant() {
+    await loadCustomer();
+    $('view').innerHTML = `<div class="grid" style="grid-template-columns:2.2fr 1fr">
+      <div class="card chat">
+        <div class="chat-head"><div class="avatar" style="background:var(--accent)">✦</div><div><b>Harbor Assist</b>
+          <div class="muted">Answers from NovaHarbor's published policies, with sources. Information only, not financial advice.</div></div></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="chips" id="chips"></div>
+        <div class="composer"><textarea id="q" placeholder="Ask about fees, accounts, loans, cards, privacy…" maxlength="2000"></textarea>
+          <button class="btn" id="ask-btn" onclick="ask()">Send</button></div>
+      </div>
+      <div class="card"><h3>Explain my transactions</h3>
+        <p class="muted">The assistant fetches your recent transactions through a secure tool call and explains them in plain language. It can only read your own accounts.</p>
+        <label>Account</label><select id="ex-acc">${accOptions() || '<option value="">No accounts</option>'}</select>
+        <label>Number of transactions</label><input id="ex-n" type="number" value="5" min="1" max="20">
+        <button class="btn full" id="ex-btn" onclick="explain()" ${S.accounts.length ? '' : 'disabled'}>Explain</button></div></div>`;
+    const ex = ['What is the minimum balance for a savings account?', 'What charges apply to an overseas card transaction?',
+                'How many days do I have to dispute a card transaction?', 'Am I eligible for a personal loan?'];
+    $('chips').innerHTML = ex.map(q => `<button>${esc(q)}</button>`).join('');
+    $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { $('q').value = b.textContent; ask(); });
+    $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
+    if (!S.chat.length) S.chat.push({ bot: true, html: 'Hello! I am Harbor Assist. Ask me about NovaHarbor Bank products, fees and policies, or use “Explain my transactions”.' });
+    drawChat();
+  },
+
+  async notifications() {
+    const n = await api('GET', '/notifications');
+    $('view').innerHTML = `<div class="card"><h3>Notifications</h3><p class="muted">Sent automatically by the notification service when a transaction completes or you sign in (event-driven via RabbitMQ).</p>
+      ${table([['When', r => when(r.created_at)], ['Event', r => `<span class="pill">${esc(r.event_type)}</span>`], ['Message', 'message']], n, 'No notifications yet')}</div>`;
+  },
+
+  async profile() {
+    await loadCustomer();
+    const p = S.profile || {};
+    $('view').innerHTML = `<div class="grid" style="grid-template-columns:1.4fr 1fr">
+      <div class="card"><h3>${S.profile ? 'Update my profile' : 'Complete your profile'}</h3>
+        <label>Full name</label><input id="pf-name" value="${esc(p.full_name)}">
+        <div class="row"><div><label>Phone</label><input id="pf-phone" value="${esc(p.phone)}"></div><div><label>Email</label><input id="pf-email" value="${esc(p.email)}"></div></div>
+        <label>Address</label><input id="pf-addr" value="${esc(p.address)}">
+        <button class="btn" onclick="saveProfile(this)">${S.profile ? 'Save changes' : 'Create profile'}</button></div>
+      <div class="card"><h3>KYC</h3>${S.profile ? `<p>Status: ${pill(p.kyc_status)}</p><p class="muted">Bank staff verify your KYC documents. Customer ID ${p.id}.</p>` : '<p class="muted">Create your profile to start KYC.</p>'}</div></div>`;
+  },
+
+  // ======================== ADMIN ========================
+  async 'admin/overview'() {
+    const [cust, docs, use, health] = await Promise.all([api('GET', '/customers'), api('GET', '/documents'), api('GET', '/ai/usage'),
+      fetch('/health/all').then(r => r.json())]);
+    const up = Object.values(health.services).filter(s => s.status === 'UP').length;
+    $('view').innerHTML = `<div class="grid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="card stat"><div class="label">Customers</div><div class="value">${cust.length}</div><div class="muted">${cust.filter(c => c.kyc_status === 'PENDING').length} KYC pending</div></div>
+        <div class="card stat"><div class="label">Policy documents (Azure Blob)</div><div class="value">${docs.documents.length}</div><div class="muted">container ${esc(docs.container || 'bank-policies')}</div></div>
+        <div class="card stat"><div class="label">AI requests</div><div class="value">${use.requests}</div><div class="muted">${esc(use.model_deployment)}</div></div>
+        <div class="card stat"><div class="label">AI cost per 1,000 questions</div><div class="value">$${use.cost_per_1000_questions_usd}</div><div class="muted">total so far $${use.total_cost_usd}</div></div>
+        <div class="card stat"><div class="label">Services up</div><div class="value">${up} / ${Object.keys(health.services).length}</div><div class="muted">overall ${pill(health.status)}</div></div>
+      </div>
+      <div class="card" style="margin-top:18px"><h3>Latest customers</h3>${table([['ID', 'id'], ['Name', 'full_name'], ['Email', 'email'], ['KYC', r => pill(r.kyc_status)], ['Joined', r => when(r.created_at)]], cust.slice(-5).reverse())}</div>`;
+  },
+
+  async 'admin/customers'() {
+    const cust = await api('GET', '/customers');
+    $('view').innerHTML = `<div class="card"><h3>Customers</h3>${table([['ID', 'id'], ['Name', 'full_name'], ['Email', 'email'], ['Phone', 'phone'], ['KYC', r => pill(r.kyc_status)],
+      ['Action', r => r.kyc_status === 'VERIFIED' ? '<span class="muted">-</span>' : `<button class="btn sm" onclick="kyc(${r.id},'VERIFIED')">Verify</button> <button class="btn sm danger" onclick="kyc(${r.id},'REJECTED')">Reject</button>`]],
+      cust.slice().reverse(), 'No customers yet')}</div>`;
+  },
+
+  async 'admin/documents'() {
+    const r = await api('GET', '/documents');
+    $('view').innerHTML = `<div class="grid" style="grid-template-columns:1fr 2fr">
+      <div class="card"><h3>Upload a policy document</h3><p class="muted">PDF, DOCX or TXT, max 10 MB. Stored in Azure Blob Storage, container <b>${esc(r.container || 'bank-policies')}</b>.</p>
+        <input type="file" id="doc-file" accept=".pdf,.docx,.txt"><button class="btn full" onclick="upload(this)">Upload to Azure Blob</button>
+        <p class="muted" style="margin-top:12px">After uploading, run ingestion under <a href="#/admin/knowledge">AI knowledge base</a>.</p></div>
+      <div class="card"><h3>Documents in Azure Blob (${r.documents.length})</h3>${table([['Name', d => `<b>${esc(d.name)}</b>`], ['Size', d => (d.size_bytes / 1024).toFixed(1) + ' KB', 'num'],
+        ['Uploaded', d => when(d.uploaded_at || d.last_modified)], ['', d => `<button class="btn sm danger" onclick="delDoc('${esc(d.name)}')">Delete</button>`]], r.documents, 'No documents uploaded')}</div></div>`;
+  },
+
+  async 'admin/knowledge'() {
+    const st = await api('GET', '/ai/index/stats');
+    $('view').innerHTML = `<div class="grid g3">
+        <div class="card stat"><div class="label">Vector collection</div><div class="value" style="font-size:20px">${esc(st.collection)}</div><div class="muted">Qdrant · ${esc(st.distance)} · ${st.vector_size}-d</div></div>
+        <div class="card stat"><div class="label">Chunks indexed</div><div class="value">${st.points}</div></div>
+        <div class="card stat"><div class="label">Documents indexed</div><div class="value">${(st.registry || []).length}</div></div></div>
+      <div class="card" style="margin-top:18px"><h3>Ingestion</h3>
+        <p class="muted">Reads every document from Azure Blob, splits it into chunks with overlap, embeds them with Azure OpenAI and stores them in the vector DB. Unchanged documents are skipped, so running it again never creates duplicates.</p>
+        <button class="btn" onclick="ingest(false, this)">Run ingestion</button> <button class="btn alt" onclick="ingest(true, this)">Force full re-ingest</button>
+        <div id="ingest-out" style="margin-top:16px">${table([['Document', 'document'], ['Pages', 'pages', 'num'], ['Chunks', 'chunks', 'num'], ['Embedding tokens', 'embedding_tokens', 'num'], ['Last ingested', r => when(r.ingested_at)]], st.registry, 'Nothing ingested yet')}</div></div>`;
+  },
+
+  async 'admin/usage'() {
+    const r = await api('GET', '/ai/usage');
+    $('view').innerHTML = `<div class="grid g3">
+        <div class="card stat"><div class="label">AI requests</div><div class="value">${r.requests}</div></div>
+        <div class="card stat"><div class="label">Tokens (prompt / completion / embedding)</div><div class="value" style="font-size:19px">${r.prompt_tokens.toLocaleString()} / ${r.completion_tokens.toLocaleString()} / ${r.embedding_tokens.toLocaleString()}</div></div>
+        <div class="card stat"><div class="label">Cost per 1,000 questions</div><div class="value">$${r.cost_per_1000_questions_usd}</div><div class="muted">total $${r.total_cost_usd} · ${esc(r.model_deployment)}</div></div></div>
+      <div class="card" style="margin-top:18px"><h3>Breakdown by outcome</h3>${table([['Endpoint', 'endpoint'], ['Outcome', x => pill(x.status)], ['Requests', 'requests', 'num'],
+        ['Avg prompt tokens', 'avg_prompt_tokens', 'num'], ['Avg completion tokens', 'avg_completion_tokens', 'num'], ['Avg latency (ms)', 'avg_latency_ms', 'num'], ['$ / 1,000', 'cost_per_1000_requests_usd', 'num']], r.breakdown)}
+        <p class="muted" style="margin-top:10px">Prices (USD per 1M tokens): input ${r.pricing_usd_per_1m_tokens.input}, output ${r.pricing_usd_per_1m_tokens.output}, embedding ${r.pricing_usd_per_1m_tokens.embedding}. Blocked and refused questions cost nothing because the model is never called.</p></div>`;
+  },
+
+  async 'admin/audit'() {
+    const r = await api('GET', '/ai/audit?limit=30');
+    $('view').innerHTML = `<div class="card"><h3>AI audit log (latest 30)</h3><p class="muted">Every AI request is recorded with the masked question, outcome, prompt version, tokens and correlation ID.</p>
+      ${table([['#', 'id'], ['Time', x => when(x.ts)], ['User', 'user_id'], ['Outcome', x => pill(x.status)], ['Guardrail', 'guardrail_outcome'], ['Prompt', 'prompt_template'],
+        ['Tokens', 'total_tokens', 'num'], ['Question (PII masked)', 'question_masked']], r.items)}</div>`;
+  },
+
+  async 'admin/health'() {
+    const r = await fetch('/health/all').then(x => x.json());
+    $('view').innerHTML = `<div class="card"><h3>Service health ${pill(r.status)}</h3>${table([['Service', x => `<b>${esc(x.name)}-service</b>`], ['Status', x => pill(x.status)],
+      ['Dependencies', x => Object.entries(x.checks || {}).map(([k, v]) => `${esc(k)} ${pill(String(v).toUpperCase())}`).join(' ') || esc(x.error || '-')]],
+      Object.entries(r.services).map(([name, v]) => ({ name, ...v })))}
+      <button class="btn alt" onclick="route()">Refresh</button></div>`;
+  },
+};
+
+// ---------------------------------------------------------------- customer actions
+async function saveProfile(btn) {
+  const body = { full_name: $('pf-name').value, phone: $('pf-phone').value || null, email: $('pf-email').value || null, address: $('pf-addr').value || null };
+  await busy(btn, () => api(S.profile ? 'PUT' : 'POST', S.profile ? '/customers/me' : '/customers', body));
+  toast(S.profile ? 'Profile updated' : 'Profile created. You can now open an account.'); location.hash = S.profile ? '#/profile' : '#/accounts'; route();
+}
+async function openAccount(btn) { const a = await busy(btn, () => api('POST', '/accounts', { account_type: $('oa-type').value })); toast(`Account ${a.account_number} opened`); route(); }
+function payForm(kind) {
+  const f = $('pay-form');
+  if (kind === 'transfer') {
+    f.innerHTML = `<h3>Transfer money</h3><label>From account</label><select id="tr-from">${accOptions()}</select>
+      <label>To account number</label><input id="tr-to" placeholder="12-digit account number" maxlength="12">
+      <div class="row"><div><label>Amount (₹)</label><input id="tr-amt" type="number" min="1" step="0.01"></div><div><label>Note</label><input id="tr-desc" placeholder="optional"></div></div>
+      <input type="hidden" id="tr-rid" value="${crypto.randomUUID()}">
+      <button class="btn" onclick="transfer(this)">Send money</button>`;
+  } else {
+    f.innerHTML = `<h3>${kind === 'deposit' ? 'Deposit money' : 'Withdraw money'}</h3><label>Account</label><select id="dw-acc">${accOptions()}</select>
+      <label>Amount (₹)</label><input id="dw-amt" type="number" min="1" step="0.01">
+      <button class="btn" onclick="cash('${kind}', this)">${kind === 'deposit' ? 'Deposit' : 'Withdraw'}</button>`;
+  }
+}
+async function cash(kind, btn) {
+  const r = await busy(btn, () => api('POST', `/transactions/${kind}`, { account_id: +$('dw-acc').value, amount: +$('dw-amt').value }));
+  toast(`${kind === 'deposit' ? 'Deposited' : 'Withdrew'} ${inr(r.amount)}`); await loadCustomer(); VIEWS.payments().then(() => {
+    document.querySelector(`.tabs button[data-p="${kind}"]`).click(); });
+}
+async function transfer(btn) {
+  const r = await busy(btn, () => api('POST', '/transactions/transfer', { request_id: $('tr-rid').value, from_account_id: +$('tr-from').value,
+    to_account_number: $('tr-to').value.trim(), amount: +$('tr-amt').value, description: $('tr-desc').value || 'Transfer' }));
+  toast(r.idempotent_replay ? 'This transfer was already processed. You were not charged twice.' : `Sent ${inr(r.amount)} to ${$('tr-to').value}`);
+  const keep = { to: $('tr-to').value, amt: $('tr-amt').value, rid: $('tr-rid').value };
+  await VIEWS.payments(); $('tr-to').value = keep.to; $('tr-amt').value = keep.amt; $('tr-rid').value = keep.rid;   // same form: a second click replays
+}
+async function statement() {
+  const q = new URLSearchParams(); if ($('st-from').value) q.set('from', $('st-from').value); if ($('st-to').value) q.set('to', $('st-to').value);
+  const s = await api('GET', `/accounts/${$('st-acc').value}/statement?${q}`);
+  $('st-out').innerHTML = table([['Date', r => when(r.date)], ['Description', r => esc(r.description || r.type)], ['Counterparty', 'counterparty'],
+    ['Debit', r => r.type === 'DEBIT' ? `<span class="dr">${inr(r.amount)}</span>` : '', 'num'], ['Credit', r => r.type === 'CREDIT' ? `<span class="cr">${inr(r.amount)}</span>` : '', 'num'],
+    ['Balance', r => inr(r.running_balance), 'num']], s.entries, 'No transactions in this period');
+}
+
+// ---------------------------------------------------------------- assistant
+function botHtml(r) {
+  const src = (r.sources || []).map(s => `<span>📄 ${esc(s.document)} · p.${esc(s.page)}</span>`).join('');
+  const tools = (r.tool_calls || []).map(t => `<span>🔧 ${esc(t.name)} · ${t.authorized ? 'authorized' : 'denied'} · ${t.rows} rows</span>`).join('');
   const g = r.guardrails || {}, u = r.usage || {};
-  $('ai-out').innerHTML = `<div>${statusPill(r.status)} <span class="muted">confidence: ${esc(r.confidence ?? '-')} · prompt ${esc(r.prompt_version)} · model ${esc(r.model)} · ${r.latency_ms} ms · audit #${r.audit_id}</span></div>
-    <div class="answer" style="margin-top:8px">${esc(r.answer)}</div>
-    ${src ? `<p><b>Sources</b></p><ul>${src}</ul>` : ''}${tools ? `<p><b>Tool calls</b></p><ul>${tools}</ul>` : ''}
-    ${r.escalation ? `<p><span class="pill warn">Escalated ${esc(r.escalation.reference)}</span> ${esc(r.escalation.message)}</p>` : ''}
-    <p><b>Guardrails:</b> ${esc(g.outcome)} ${g.pii_masked && g.pii_masked.length ? ` · PII masked: <span class="pill bad">${esc(g.pii_masked.join(', '))}</span>` : ''} ${g.injection_rules ? ' · rules: ' + esc(g.injection_rules.join(', ')) : ''}</p>
-    <p><b>Tokens:</b> prompt ${u.prompt_tokens} · completion ${u.completion_tokens} · total ${u.total_tokens} · embedding ${u.embedding_tokens} · est. cost $${u.estimated_cost_usd}</p>
-    <p class="muted">${esc(r.disclaimer)}</p>`;
+  const flags = [g.pii_masked && g.pii_masked.length ? `PII masked: ${esc(g.pii_masked.join(', '))}` : '', r.escalation ? `Escalated to an officer (${esc(r.escalation.reference)})` : ''].filter(Boolean).join(' · ');
+  return `<div class="ans">${md(r.answer)}</div>${src || tools ? `<div class="src">${src}${tools}</div>` : ''}<div class="meta">${pill(r.status)} ${flags ? '· ' + flags + ' ' : ''}· ${u.total_tokens || 0} tokens · ${Math.round(r.latency_ms || 0)} ms${r.prompt_version ? ' · ' + esc(r.prompt_version) : ''}</div><div class="meta">${esc(r.disclaimer)}</div>`;
 }
-async function ask() { $('ai-out').textContent = 'Thinking…'; try { renderAi(await api('POST', '/ai/chat', { question: $('q').value })); } catch (e) { $('ai-out').textContent = e.message; } }
-async function explain() { $('ai-out').textContent = 'Calling tools…'; try { renderAi(await api('POST', '/ai/explain-transactions', { account_id: +$('ex-acc').value, limit: +$('ex-n').value })); } catch (e) { $('ai-out').textContent = e.message; } }
+function drawChat() { const m = $('msgs'); if (!m) return; m.innerHTML = S.chat.map(c => `<div class="msg ${c.bot ? 'bot' : 'me'}">${c.html}</div>`).join(''); m.scrollTop = m.scrollHeight; }
+async function ask() {
+  const q = $('q').value.trim(); if (!q) return;
+  S.chat.push({ html: esc(q) }); S.chat.push({ bot: true, html: '<span class="muted">Thinking…</span>' }); $('q').value = ''; drawChat();
+  try { const r = await busy($('ask-btn'), () => api('POST', '/ai/chat', { question: q })); S.chat[S.chat.length - 1] = { bot: true, html: botHtml(r) }; }
+  catch (e) { S.chat[S.chat.length - 1] = { bot: true, html: `<span class="dr">${esc(e.message)}</span>` }; }
+  drawChat();
+}
+async function explain() {
+  const acc = S.accounts.find(a => a.id == $('ex-acc').value);
+  S.chat.push({ html: `Explain my last ${esc($('ex-n').value)} transactions on ${esc(acc ? acc.account_number : '')}` });
+  S.chat.push({ bot: true, html: '<span class="muted">Fetching your transactions…</span>' }); drawChat();
+  try { const r = await busy($('ex-btn'), () => api('POST', '/ai/explain-transactions', { account_id: +$('ex-acc').value, limit: +$('ex-n').value })); S.chat[S.chat.length - 1] = { bot: true, html: botHtml(r) }; }
+  catch (e) { S.chat[S.chat.length - 1] = { bot: true, html: `<span class="dr">${esc(e.message)}</span>` }; }
+  drawChat();
+}
 
-async function upload() { const f = $('doc-file').files[0]; if (!f) return toast('Choose a file', true); const fd = new FormData(); fd.append('file', f); const r = await api('POST', '/documents', fd, true); toast(`Uploaded ${r.blob_path}`); docs(); }
-async function docs() { const r = await api('GET', '/documents'); table('docs', [['Name', 'name'], ['Size', 'size_bytes', 'num'], ['Uploaded', 'uploaded_at']], r.documents); }
-async function ingest(force) { $('ingest-out').textContent = 'Ingesting…'; const r = await api('POST', '/ai/ingest', { force }); $('ingest-out').innerHTML = `<p>Collection <b>${esc(r.collection)}</b>: <b>${r.total_points_in_collection}</b> chunks · ${r.embedding_tokens} embedding tokens · ${r.duration_ms} ms</p>`; table2('ingest-out', [['Document', 'document'], ['Status', r => statusPill(r.status)], ['Pages', 'pages', 'num'], ['Chunks', 'chunks', 'num']], r.results); }
-function table2(el, cols, rows) { const t = document.createElement('table'); $(el).appendChild(t); t.id = el + '-t'; table(t.id, cols, rows); }
-async function stats() { const r = await api('GET', '/ai/index/stats'); $('ingest-out').innerHTML = `<p>Collection <b>${esc(r.collection)}</b>: ${r.points} vectors (${r.vector_size}-d, ${esc(r.distance)})</p>`; table2('ingest-out', [['Document', 'document'], ['Chunks', 'chunks', 'num'], ['Pages', 'pages', 'num'], ['Ingested', r => new Date(r.ingested_at).toLocaleString()]], r.registry); }
-async function usage() { const r = await api('GET', '/ai/usage'); $('usage').innerHTML = `<p>${r.requests} AI requests · ${r.prompt_tokens} prompt + ${r.completion_tokens} completion + ${r.embedding_tokens} embedding tokens · total $${r.total_cost_usd}<br><b>Estimated cost per 1,000 questions: $${r.cost_per_1000_questions_usd}</b> <span class="muted">(${esc(r.model_deployment)})</span></p>`; table2('usage', [['Endpoint', 'endpoint'], ['Status', 'status'], ['Requests', 'requests', 'num'], ['Avg prompt tok', 'avg_prompt_tokens', 'num'], ['Avg compl. tok', 'avg_completion_tokens', 'num'], ['$/1000', 'cost_per_1000_requests_usd', 'num']], r.breakdown); }
-async function auditLog() { const r = await api('GET', '/ai/audit?limit=25'); $('audit').innerHTML = ''; table2('audit', [['#', 'id'], ['Time', x => new Date(x.ts).toLocaleTimeString()], ['User', 'user_id'], ['Status', x => statusPill(x.status)], ['Guardrail', 'guardrail_outcome'], ['Template', 'prompt_template'], ['Tokens', 'total_tokens', 'num'], ['Question (masked)', 'question_masked'], ['Corr. ID', x => esc((x.correlation_id || '').slice(0, 8))]], r.items); }
-async function health() { const r = await fetch('/health/all').then(x => x.json()); table('health', [['Service', 'name'], ['Status', x => statusPill(x.status === 'UP' ? 'answered' : 'blocked').replace(/answered|blocked/, x.status)], ['Checks', x => esc(JSON.stringify(x.checks || x.error || {}))]], Object.entries(r.services).map(([name, v]) => ({ name, ...v }))); }
-setWho(); if (S.token) tab(S.user && S.user.role === 'ADMIN' ? 'admin' : 'bank');
+// ---------------------------------------------------------------- admin actions
+async function kyc(id, status) { await api('PATCH', `/customers/${id}/kyc`, { kyc_status: status }); toast(`Customer ${id}: KYC ${status}`); route(); }
+async function upload(btn) {
+  const f = $('doc-file').files[0]; if (!f) return toast('Choose a file first', true);
+  const fd = new FormData(); fd.append('file', f);
+  const r = await busy(btn, () => api('POST', '/documents', fd, true)); toast(`Uploaded to Azure Blob: ${r.blob_path}`); route();
+}
+async function delDoc(name) { if (!confirm(`Delete ${name} from Azure Blob?`)) return; await api('DELETE', `/documents/${encodeURIComponent(name)}`); toast(`Deleted ${name}`); route(); }
+async function ingest(force, btn) {
+  $('ingest-out').innerHTML = '<div class="empty">Ingesting… (embedding new documents can take a minute)</div>';
+  const r = await busy(btn, () => api('POST', '/ai/ingest', { force }));
+  $('ingest-out').innerHTML = `<div class="note">Collection <b>${esc(r.collection)}</b>: <b>${r.total_points_in_collection}</b> chunks · ${r.embedding_tokens} embedding tokens used · ${Math.round(r.duration_ms)} ms</div>
+    <div style="margin-top:12px">${table([['Document', 'document'], ['Result', x => pill(x.status)], ['Pages', 'pages', 'num'], ['Chunks', 'chunks', 'num'], ['Embedding tokens', 'embedding_tokens', 'num']], r.results)}</div>`;
+}
+
+route();
 </script>
 </body>
 </html>

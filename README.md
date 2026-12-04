@@ -1,4 +1,4 @@
-﻿# NovaHarbor Bank: AI-Enabled Banking on Microservices
+# NovaHarbor Bank: AI-Enabled Banking on Microservices
 
 EY AI Training, **Assessment 2 capstone**. A retail-banking prototype built as 8 microservices, with
 **Harbor Assist**, a guarded Generative AI assistant on Azure OpenAI that:
@@ -84,7 +84,10 @@ docker compose up -d --build --wait
 ```
 `--wait` returns when all containers are healthy (first build: about 3–5 minutes).
 
-* Demo console (web UI): **http://localhost:8088/**
+* Web app: **http://localhost:8088/**. It opens on the sign-in page; new customers use **Create an account**.
+  Customers get Dashboard, Accounts, Payments, Statement, Harbor Assist (AI chat), Notifications and My profile.
+  The `admin` user (password `ADMIN_PASSWORD` from `.env`) gets Overview, Customers & KYC, Policy documents (Azure Blob),
+  AI knowledge base (ingestion), AI usage & cost, AI audit log and System health.
 * Aggregated health: http://localhost:8088/health/all
 * Qdrant dashboard: http://localhost:6333/dashboard · RabbitMQ UI: http://localhost:15672 (user `bank`, password from `.env`)
 * API reference: the Postman collection in `postman/`

@@ -23,7 +23,7 @@ Storage** (the policy documents).
 
 ```mermaid
 flowchart TB
-    client["Client: Web console (/ui), Postman, smoke tests"] --> gw
+    client["Client: Web app (/), Postman, smoke tests"] --> gw
     subgraph local["Docker Compose network: bank-net"]
       gw["api-gateway<br/>routing · JWT validation · rate limit · correlation ID"]
       gw -- "GET /auth/validate (cached 30s)" --> auth
@@ -68,7 +68,7 @@ customer-db  account-db       │  transaction-db  Azure Blob        Qdrant  Azu
 
 | Service | Responsibility | Owns (only it reads/writes) | Public endpoints (via gateway) |
 |---|---|---|---|
-| **api-gateway** | Single entry point: routing, token validation with auth-service (30 s cache), sliding-window rate limit (300/min per user/IP), correlation IDs, aggregated health, demo UI | nothing | `/health/all`, `/ui` |
+| **api-gateway** | Single entry point: routing, token validation with auth-service (30 s cache), sliding-window rate limit (300/min per user/IP), correlation IDs, aggregated health, serves the web app (sign-in page, role-based customer and admin pages) | nothing | `/health/all`, `/ui` |
 | **auth-service** | Register, login, JWT issue (HS256, 60 min) and validation; roles CUSTOMER and ADMIN; bootstraps ADMIN from env; publishes `user.login` | `auth-db.users` (PBKDF2-SHA256 hashes) | `POST /auth/register`, `POST /auth/login`, `GET /auth/validate`, `GET /auth/me` |
 | **customer-service** | Customer profile and KYC status | `customer-db.customers` | `POST /customers`, `GET/PUT /customers/me`, `GET /customers/{id}`, `PATCH /customers/{id}/kyc` (ADMIN) |
 | **account-service** | Open account (12-digit number, balance 0), list, view balance; **sole owner of balances** | `account-db.accounts`, `balance_operations` | `POST /accounts`, `GET /accounts`, `GET /accounts/{id}` |
