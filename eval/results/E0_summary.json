@@ -1,0 +1,23 @@
+{
+  "experiment": "E0",
+  "date": "2026-12-04 10:48 UTC",
+  "chat_deployment": "gpt-chat-latest",
+  "embedding_deployment": "text-embedding-3-small",
+  "summary": {
+    "answerable_top1": {
+      "min": 0.3695,
+      "mean": 0.5053,
+      "max": 0.6468
+    },
+    "unanswerable_top1": {
+      "min": 0.3168,
+      "mean": 0.3474,
+      "max": 0.3982
+    },
+    "recommended_threshold": {
+      "value": 0.36,
+      "correctly_separated": "14/15"
+    }
+  },
+  "conclusion": "Use SIMILARITY_THRESHOLD=0.36: separates 14/15 questions (answerable min 0.369 vs unanswerable max 0.398)."
+}

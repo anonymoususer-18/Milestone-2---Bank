@@ -1,0 +1,52 @@
+﻿{
+    "collection":  "bank_docs",
+    "exists":  true,
+    "points":  9,
+    "status":  "green",
+    "vector_size":  1536,
+    "distance":  "Cosine",
+    "documents":  {
+                      "card-dispute-procedure.docx":  2,
+                      "fees-and-charges-schedule.pdf":  2,
+                      "loan-eligibility-policy.pdf":  2,
+                      "privacy-policy.txt":  1,
+                      "savings-account-terms.pdf":  2
+                  },
+    "registry":  [
+                     {
+                         "document":  "card-dispute-procedure.docx",
+                         "chunks":  2,
+                         "pages":  2,
+                         "embedding_tokens":  738,
+                         "ingested_at":  "2026-12-04T10:42:38.499019+00:00"
+                     },
+                     {
+                         "document":  "fees-and-charges-schedule.pdf",
+                         "chunks":  2,
+                         "pages":  2,
+                         "embedding_tokens":  856,
+                         "ingested_at":  "2026-12-04T10:42:43.375619+00:00"
+                     },
+                     {
+                         "document":  "loan-eligibility-policy.pdf",
+                         "chunks":  2,
+                         "pages":  2,
+                         "embedding_tokens":  790,
+                         "ingested_at":  "2026-12-04T10:42:44.229361+00:00"
+                     },
+                     {
+                         "document":  "privacy-policy.txt",
+                         "chunks":  1,
+                         "pages":  2,
+                         "embedding_tokens":  517,
+                         "ingested_at":  "2026-12-04T10:42:45.044694+00:00"
+                     },
+                     {
+                         "document":  "savings-account-terms.pdf",
+                         "chunks":  2,
+                         "pages":  3,
+                         "embedding_tokens":  962,
+                         "ingested_at":  "2026-12-04T10:42:45.858687+00:00"
+                     }
+                 ]
+}

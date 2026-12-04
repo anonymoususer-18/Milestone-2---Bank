@@ -1,0 +1,42 @@
+{
+  "experiment": "E1",
+  "date": "2026-12-04 10:48 UTC",
+  "chat_deployment": "gpt-chat-latest",
+  "embedding_deployment": "text-embedding-3-small",
+  "summary": {
+    "rag_answer@v0": {
+      "n": 21,
+      "accuracy": 0.81,
+      "format_compliance": 0.0,
+      "retrieval_hit_rate": 0.917,
+      "avg_prompt_tokens": 1415.0,
+      "avg_completion_tokens": 241.4,
+      "cost_per_1000_questions_usd": 0.3573,
+      "avg_latency_ms": 3348.4,
+      "p95_latency_ms": 6561.6
+    },
+    "rag_answer@v1": {
+      "n": 21,
+      "accuracy": 0.952,
+      "format_compliance": 1.0,
+      "retrieval_hit_rate": 0.917,
+      "avg_prompt_tokens": 856.0,
+      "avg_completion_tokens": 83.4,
+      "cost_per_1000_questions_usd": 0.1787,
+      "avg_latency_ms": 1732.3,
+      "p95_latency_ms": 2931.6
+    },
+    "rag_answer@v2": {
+      "n": 21,
+      "accuracy": 0.952,
+      "format_compliance": 1.0,
+      "retrieval_hit_rate": 0.917,
+      "avg_prompt_tokens": 1015.4,
+      "avg_completion_tokens": 72.4,
+      "cost_per_1000_questions_usd": 0.196,
+      "avg_latency_ms": 1609.3,
+      "p95_latency_ms": 3427.6
+    }
+  },
+  "conclusion": "Best prompt: rag_answer@v1 (accuracy 0.952, format compliance 1.0)."
+}

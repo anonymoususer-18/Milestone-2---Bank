@@ -1,0 +1,51 @@
+{
+  "experiment": "E3",
+  "date": "2026-12-04 10:48 UTC",
+  "chat_deployment": "gpt-chat-latest",
+  "embedding_deployment": "text-embedding-3-small",
+  "summary": {
+    "chunk=300/overlap=50": {
+      "n": 12,
+      "accuracy": 0.833,
+      "format_compliance": 1.0,
+      "retrieval_hit_rate": 0.917,
+      "avg_prompt_tokens": 1594.8,
+      "avg_completion_tokens": 118,
+      "cost_per_1000_questions_usd": 0.3103,
+      "avg_latency_ms": 2223.9,
+      "p95_latency_ms": 2613.2,
+      "chunks_in_collection": 15,
+      "top1_hit_rate": 0.917,
+      "avg_context_tokens": 914.6
+    },
+    "chunk=600/overlap=80": {
+      "n": 12,
+      "accuracy": 0.917,
+      "format_compliance": 1.0,
+      "retrieval_hit_rate": 0.917,
+      "avg_prompt_tokens": 1593.8,
+      "avg_completion_tokens": 114.8,
+      "cost_per_1000_questions_usd": 0.3082,
+      "avg_latency_ms": 2249.7,
+      "p95_latency_ms": 2519.2,
+      "chunks_in_collection": 9,
+      "top1_hit_rate": 0.833,
+      "avg_context_tokens": 932.2
+    },
+    "chunk=1000/overlap=150": {
+      "n": 12,
+      "accuracy": 0.917,
+      "format_compliance": 1.0,
+      "retrieval_hit_rate": 0.917,
+      "avg_prompt_tokens": 1626.2,
+      "avg_completion_tokens": 115.8,
+      "cost_per_1000_questions_usd": 0.3137,
+      "avg_latency_ms": 2441.8,
+      "p95_latency_ms": 3440.7,
+      "chunks_in_collection": 5,
+      "top1_hit_rate": 0.917,
+      "avg_context_tokens": 979.8
+    }
+  },
+  "conclusion": "Best chunking: chunk=600/overlap=80."
+}

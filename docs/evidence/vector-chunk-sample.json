@@ -1,0 +1,43 @@
+﻿{
+    "document":  "fees-and-charges-schedule.pdf",
+    "chunks":  [
+                   {
+                       "id":  "28d526dc-7556-5ac5-b4fa-f1cd475b78e4",
+                       "doc_name":  "fees-and-charges-schedule.pdf",
+                       "blob_path":  "bank-policies/fees-and-charges-schedule.pdf",
+                       "page":  1,
+                       "page_start":  1,
+                       "page_end":  2,
+                       "pages":  "1-2",
+                       "chunk_id":  "fees-and-charges-schedule.pdf#0",
+                       "chunk_index":  0,
+                       "token_count":  567,
+                       "upload_date":  "2026-12-04T10:39:47+00:00",
+                       "last_modified":  "2026-12-04T10:39:47+00:00",
+                       "etag":  "0x8DF51F2EB1C3FFF",
+                       "chunk_size":  600,
+                       "chunk_overlap":  80,
+                       "ingested_at":  "2026-12-04T10:42:43+00:00",
+                       "text_preview":  "NovaHarbor Bank: Schedule of Fees and Charges\n(Retail Banking)\nDocument reference: NHB-RET-FEES-2026-02. Effective from 1 April 2026. All charges are exclusive of\nGST at 18% unless stated otherwise.\n1"
+                   },
+                   {
+                       "id":  "d1c9745a-37b5-5564-96eb-6db24888a86d",
+                       "doc_name":  "fees-and-charges-schedule.pdf",
+                       "blob_path":  "bank-policies/fees-and-charges-schedule.pdf",
+                       "page":  2,
+                       "page_start":  2,
+                       "page_end":  2,
+                       "pages":  "2",
+                       "chunk_id":  "fees-and-charges-schedule.pdf#1",
+                       "chunk_index":  1,
+                       "token_count":  262,
+                       "upload_date":  "2026-12-04T10:39:47+00:00",
+                       "last_modified":  "2026-12-04T10:39:47+00:00",
+                       "etag":  "0x8DF51F2EB1C3FFF",
+                       "chunk_size":  600,
+                       "chunk_overlap":  80,
+                       "ingested_at":  "2026-12-04T10:42:43+00:00",
+                       "text_preview":  "\nUPI transfers: free.\n5. Cash and Cheque Transactions\n\nCash deposits at a branch: the first 4 cash transactions per month are free; thereafter Rs 50 per\ntransaction.\n\nCheque returned unpaid (issued"
+                   }
+               ]
+}

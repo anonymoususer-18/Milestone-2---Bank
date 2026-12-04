@@ -33,8 +33,9 @@ EMBED_BATCH = 16
 
 
 def fingerprint(doc: dict, chunk_size: int, overlap: int, embedding_deployment: str) -> str:
-    basis = f"{doc.get('content_md5') or doc.get('etag')}|{doc.get('last_modified')}|{chunk_size}|{overlap}|" \
-            f"{embedding_deployment}"
+    # content hash when available: re-uploading identical bytes is NOT a change (no re-embedding cost)
+    content = doc.get("content_md5") or f"{doc.get('etag')}|{doc.get('last_modified')}"
+    basis = f"{content}|{chunk_size}|{overlap}|{embedding_deployment}"
     return hashlib.sha256(basis.encode()).hexdigest()
 
 

@@ -1,0 +1,33 @@
+{
+  "experiment": "E2",
+  "date": "2026-12-04 10:48 UTC",
+  "chat_deployment": "gpt-chat-latest",
+  "embedding_deployment": "text-embedding-3-small",
+  "summary": {
+    "temperature=0.0": {
+      "exact_match_rate": 0.4,
+      "mean_pairwise_similarity": 0.749,
+      "key_facts_present_rate": 1.0,
+      "temperature_applied_by_model": false
+    },
+    "temperature=0.3": {
+      "exact_match_rate": 0.2,
+      "mean_pairwise_similarity": 0.74,
+      "key_facts_present_rate": 1.0,
+      "temperature_applied_by_model": false
+    },
+    "temperature=0.7": {
+      "exact_match_rate": 0.2,
+      "mean_pairwise_similarity": 0.682,
+      "key_facts_present_rate": 1.0,
+      "temperature_applied_by_model": false
+    },
+    "temperature=1.0": {
+      "exact_match_rate": 0.2,
+      "mean_pairwise_similarity": 0.729,
+      "key_facts_present_rate": 1.0,
+      "temperature_applied_by_model": false
+    }
+  },
+  "conclusion": "Deployment gpt-chat-latest rejects non-default temperature (only 1 is allowed), so all four settings ran at the model default: wording differences are run-to-run noise. Key facts were present in 100% of answers at every setting, because grounding + JSON contract fix the facts."
+}

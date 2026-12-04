@@ -46,6 +46,7 @@ ROUTES: list[tuple[re.Pattern, str]] = [
 PUBLIC = {("POST", "/auth/register"), ("POST", "/auth/login")}
 RATE_LIMIT = int(os.getenv("GATEWAY_RATE_LIMIT_PER_MINUTE", "300"))
 MAX_BODY_BYTES = 12 * 1024 * 1024
+SLOW_PATHS = {"/ai/ingest": httpx.Timeout(300.0, connect=3.0)}  # ingestion embeds whole documents
 HOP_HEADERS = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "upgrade",
                "x-user-id", "x-user-role", "x-internal-api-key"}
 
@@ -190,7 +191,7 @@ async def proxy(path: str, request: Request):
     url = f"{SERVICES[service]}{path}"
     try:
         upstream = await client.request(request.method, url, params=request.query_params, content=body,
-                                        headers=headers)
+                                        headers=headers, timeout=SLOW_PATHS.get(path, client.timeout))
     except httpx.TimeoutException:
         log.warning("upstream timeout", extra={"upstream": service})
         return _err(504, "GATEWAY_TIMEOUT", f"{service}-service did not respond in time")

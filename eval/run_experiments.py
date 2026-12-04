@@ -241,6 +241,7 @@ def e2(rn: Runner, repeats: int = 5) -> None:
                 resp = rn.ask(it["question"], temperature=t)
                 answers.append(resp.get("answer", ""))
                 rows.append({"temperature": t, "id": it["id"], "run": k + 1, "status": resp.get("status"),
+                             "sampling_applied": ((resp.get("debug") or {}).get("params") or {}).get("sampling_applied"),
                              "answer": answers[-1][:400].replace("\n", " "),
                              "completion_tokens": (resp.get("usage") or {}).get("completion_tokens")})
             exact = Counter(norm(a) for a in answers).most_common(1)[0][1] / repeats
@@ -250,8 +251,17 @@ def e2(rn: Runner, repeats: int = 5) -> None:
             per_q.append((exact, statistics.mean(sims), facts))
         summary[f"temperature={t}"] = {"exact_match_rate": round(statistics.mean(p[0] for p in per_q), 3),
                                        "mean_pairwise_similarity": round(statistics.mean(p[1] for p in per_q), 3),
-                                       "key_facts_present_rate": round(statistics.mean(p[2] for p in per_q), 3)}
-    rn.save("E2", rows, summary, "Lower temperature gives more consistent wording; see mean_pairwise_similarity.")
+                                       "key_facts_present_rate": round(statistics.mean(p[2] for p in per_q), 3),
+                                       "temperature_applied_by_model": all(r.get("sampling_applied") for r in rows
+                                                                           if r["temperature"] == t)}
+    if not any(v["temperature_applied_by_model"] for v in summary.values()):
+        conclusion = (f"Deployment {rn.s.chat_deployment} ignores/rejects temperature (only the default 1 is allowed), "
+                      "so all settings ran at the model default: differences are run-to-run noise. Consistency of "
+                      "facts comes from grounding + JSON contract (key_facts_present_rate).")
+    else:
+        sims = {k: v["mean_pairwise_similarity"] for k, v in summary.items()}
+        conclusion = f"Most consistent wording: {max(sims, key=sims.get)}; similarity by setting: {sims}."
+    rn.save("E2", rows, summary, conclusion)
 
 
 def e3(rn: Runner) -> None:
@@ -307,7 +317,12 @@ def e5(rn: Runner) -> None:
             "unanswerable_answered_anyway": sum(1 for r in unans if r["status"] != "not_found"),
             "with_citations": sum(1 for r in rr if r["sources"]),
         }
-    rn.save("E5", rows, summary, "RAG eliminates/reduces unsupported statements; see unsupported_statements.")
+    r, m = summary["RAG"], summary["model-only"]
+    rn.save("E5", rows, summary,
+            f"Unsupported statements: RAG {r['unsupported_statements']}/{r['statements']} vs model-only "
+            f"{m['unsupported_statements']}/{m['statements']}; unanswerable answered anyway: RAG "
+            f"{r['unanswerable_answered_anyway']} vs model-only {m['unanswerable_answered_anyway']}; "
+            f"answers with citations: RAG {r['with_citations']} vs model-only {m['with_citations']}.")
 
 
 EXPERIMENTS = {"E0": e0, "E1": e1, "E2": e2, "E3": e3, "E4": e4, "E5": e5}

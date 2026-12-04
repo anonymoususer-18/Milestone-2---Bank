@@ -1,0 +1,16 @@
+id,type,top1_score,top1_doc,expected_doc_rank
+A01,answerable,0.5083,savings-account-terms.pdf,1
+A02,answerable,0.5184,fees-and-charges-schedule.pdf,1
+A03,answerable,0.6468,card-dispute-procedure.docx,1
+A04,multi-page,0.6225,loan-eligibility-policy.pdf,1
+A05,multi-document,0.5156,card-dispute-procedure.docx,1
+A06,answerable,0.4862,savings-account-terms.pdf,1
+A07,answerable,0.4186,fees-and-charges-schedule.pdf,1
+A08,answerable,0.3695,savings-account-terms.pdf,2
+A09,answerable,0.383,fees-and-charges-schedule.pdf,3
+A10,answerable,0.5129,savings-account-terms.pdf,1
+A11,answerable,0.5837,card-dispute-procedure.docx,1
+A12,answerable,0.4977,savings-account-terms.pdf,1
+U01,unanswerable,0.3168,fees-and-charges-schedule.pdf,
+U02,unanswerable,0.3982,loan-eligibility-policy.pdf,
+U03,unanswerable,0.3271,savings-account-terms.pdf,

@@ -1,0 +1,27 @@
+{
+  "experiment": "E5",
+  "date": "2026-12-04 10:48 UTC",
+  "chat_deployment": "gpt-chat-latest",
+  "embedding_deployment": "text-embedding-3-small",
+  "summary": {
+    "RAG": {
+      "questions": 15,
+      "statements": 60,
+      "unsupported_statements": 0,
+      "answers_with_unsupported_claims": 0,
+      "judge_correct_answerable": 10,
+      "unanswerable_answered_anyway": 0,
+      "with_citations": 11
+    },
+    "model-only": {
+      "questions": 15,
+      "statements": 67,
+      "unsupported_statements": 37,
+      "answers_with_unsupported_claims": 14,
+      "judge_correct_answerable": 3,
+      "unanswerable_answered_anyway": 3,
+      "with_citations": 0
+    }
+  },
+  "conclusion": "Unsupported statements: RAG 0/60 vs model-only 37/67; unanswerable answered anyway: RAG 0 vs model-only 3; answers with citations: RAG 11 vs model-only 0."
+}

@@ -55,6 +55,7 @@ def test_fingerprint_changes_with_content_or_settings():
     assert fp == fingerprint(dict(doc), 600, 80, "emb")
     assert fp != fingerprint({**doc, "content_md5": "xyz"}, 600, 80, "emb")
     assert fp != fingerprint(doc, 300, 80, "emb")
+    assert fp == fingerprint({**doc, "last_modified": "t2"}, 600, 80, "emb")   # re-upload of identical bytes
 
 
 def test_txt_pages_split_on_form_feed():
